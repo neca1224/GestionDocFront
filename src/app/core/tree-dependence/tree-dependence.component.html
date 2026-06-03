@@ -1,0 +1,54 @@
+<div class="container-general">
+  <div class="container-body">
+
+    <div class="container-tree">
+      <br>
+      <div class="container-button">
+        <button class="button-close" (click)="closeComponent()">X</button>
+      </div>
+      <div class="title">
+        <h1>{{ showCheckboxes ? 'DEPENDENCIAS ADICIONALES' : 'DEPENDENCIAS' }}</h1>
+      </div>
+  
+      <div class="tree-wrapper">
+        <p-tree [value]="filteredDependences" styleClass="w-full md:w-[30rem]" [loading]="loading" [filter]="true"
+                filterPlaceholder="Buscar..." [selectionMode]="showCheckboxes ? 'checkbox' : null"
+                [(selection)]="selectedDependences" [propagateSelectionDown]="false" [propagateSelectionUp]="false" [contextMenu]="cm">
+          <ng-template let-dependence pTemplate="default">
+            <button class="dependence-class" [disabled]="!dependence.selectable" type="text" *ngIf="!showCheckboxes" (click)="nodeSelect(dependence)" [hidden]="!dependence.data?.estado">
+              {{dependence.label}}  <strong style="color: red;">{{dependence.data?.usuarioJefe?"":" - Esta Dependencia No Tiene Jefe Asignado"}}</strong>
+            </button>
+            <button class="dependence-class" [disabled]="!dependence.selectable" type="text" *ngIf="showCheckboxes" [hidden]="!dependence.data?.estado">
+              {{dependence.label}}  <strong style="color: red;">{{dependence.data?.usuarioJefe?"":" - Esta Dependencia No Tiene Jefe Asignado"}}</strong>
+            </button>
+          </ng-template>
+        </p-tree>
+      </div>
+
+      <p-contextMenu #cm [model]="items"></p-contextMenu>
+  
+      <p-toast></p-toast>
+  
+      <div *ngIf="showCheckboxes && !loading" class="button-container">
+        <button class="button-emit" (click)="emitSelectedDependences()">Aceptar</button>
+      </div>
+  
+    </div>
+  </div>
+</div>
+
+
+<p-dialog header="Detalles De La Dependencia" [(visible)]="showViewNode" [baseZIndex]="zIndex">
+  <div *ngFor="let dependencia of selectedDependences">
+    <p-divider layout="horizontal"></p-divider>
+    <p><strong>Nombre:</strong> {{dependencia.label}}</p>
+    <p><strong>Código:</strong> {{dependencia.data?.codigo}}</p>
+    <p><strong>Municipio:</strong> {{dependencia.data?.municipio?.nombre}}</p>
+    <p><strong>Departamento:</strong> {{dependencia.data?.municipio?.departamento?.nombre}}</p>
+    <p *ngIf="dependencia.data?.usuarioJefe"><strong>Jefe De La Dependencia:</strong> {{dependencia.data?.usuarioJefe?.grado?.sigla}}.{{dependencia.data?.usuarioJefe?.nombre}}</p>
+    <p *ngIf="dependencia.data?.usuarioJefe"><strong>Nombre De Usuario Del Jefe De La Dependencia:</strong> {{dependencia.data?.usuarioJefe?.username}}</p>
+    <p *ngIf="dependencia.data?.usuarioRegistro"><strong>Usuario De Registro:</strong> {{dependencia.data?.usuarioRegistro?.grado?.sigla}}.{{dependencia.data?.usuarioRegistro?.nombre}}</p>
+    <p *ngIf="dependencia.data?.usuarioRegistro"><strong>Nombre De Usuario Del Usuario De Registro:</strong> {{dependencia.data?.usuarioRegistro?.username}}</p>
+    <p-divider layout="horizontal"></p-divider>
+  </div>
+</p-dialog>

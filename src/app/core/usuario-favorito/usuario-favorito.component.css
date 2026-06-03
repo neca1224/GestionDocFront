@@ -1,0 +1,9 @@
+.container-users{
+  text-align: left;
+  width: 100%;
+  height: 30vw;
+  overflow: auto; /* Habilita el scroll cuando el contenido desborda */
+  /* Agregar un estilo básico para visualizar el scroll */
+  padding: 10px;
+  box-sizing: border-box;
+}

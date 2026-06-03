@@ -1,0 +1,64 @@
+<div class="container-body" *ngIf="activo">
+
+  <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+    rejectButtonStyleClass="p-button-raised p-button-danger" acceptButtonStyleClass="p-button-raised p-button-info"
+    [closeOnEscape]="false" [closable]="false" acceptLabel="Si"></p-confirmDialog>
+  <p-toast></p-toast>
+  <br><br>
+
+  <p-panel header="{{headerText}}">
+    <p-fileUpload name="uploadFile" [customUpload]="true" [showUploadButton]="showUploadButton"
+      [showCancelButton]="showCancelButton" [multiple]="multiple" chooseLabel="Seleccionar" uploadLabel="Cargar"
+      cancelLabel="Cancelar" accept="{{accept}}" [maxFileSize]="maxFileSize" (onSelect)="onSelectFile($event)"
+      (uploadHandler)="onFileUploadClicked($event)" [hidden]="documento.firma != null" [disabled]="disabled"
+      invalidFileSizeMessageSummary="Tamaño Del Archivo Inválido"
+      invalidFileSizeMessageDetail="El Tamaño Máximo Permitido Es De 200 MB">
+
+      <ng-template pTemplate="toolbar">
+        <div>(Máx: 200MB)</div>
+      </ng-template>
+
+      <ng-template let-file pTemplate="file">
+        <div>{{file.name}}</div>
+      </ng-template>
+    </p-fileUpload>
+    <br>
+    <p-panel header="Adjuntos Actuales({{documentoAdjuntos.length}})">
+      <ng-container *ngFor="let docAdj of documentoAdjuntos">
+        <div>
+          {{docAdj.nombre}}
+          <button pButton icon="pi pi-download" class="p-button-success" (click)="download(docAdj)"></button>
+          <button pButton icon="pi pi-eye" class="p-button-info" (click)="viewDocument(docAdj)"></button>
+          <button pButton icon="pi pi-times" class="p-button-danger" [hidden]="documento.firma != null"
+            (click)="delete(docAdj)"></button><br>
+          <small>Documento Subido El {{docAdj.cuando | date: 'yyyy-MM-dd hh:mm a'}} Por
+            {{docAdj.usuarioCrea.nombre??""}}</small>
+          <p-divider layout="horizontal"></p-divider>
+        </div>
+      </ng-container>
+    </p-panel>
+
+  </p-panel>
+</div>
+
+<p-dialog [(visible)]="viewModalAdjunto" header="Visualización Del Documento Adjunto" [modal]="true"
+  [style]="{width: '80vw', heigth: '80vw'}">
+  <div class="container-body">
+
+    <div class="pdf-container">
+      <!-- Contenedor superpuesto -->
+      <div id="overlay" *ngIf="safeFileUrl" class="overlay"></div>
+      <iframe #pdfIframe *ngIf="safeFileUrl" [src]="safeFileUrl" width="100%" height="100%" frameborder="0"></iframe>
+
+      <!-- Tres divs con la palabra "RESTRINGIDO" en diferentes posiciones -->
+      <div class="watermark" style="top: 20%; left: 5%;">{{ watermarkText }}</div>
+      <div class="watermark" style="top: 40%; left: 40%;">{{ watermarkText }}</div>
+      <div class="watermark" style="top: 60%; right: 5%;">{{ watermarkText }}</div>
+    </div>
+
+  </div>
+</p-dialog>
+
+<!-- SPINNER -->
+<app-spinner *ngIf="spinner"></app-spinner>
+<!-- SPINNER -->

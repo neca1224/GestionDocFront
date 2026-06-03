@@ -1,0 +1,205 @@
+<app-spinner *ngIf="spinner"></app-spinner>
+<div class="container-body">
+  <div class="container-fluid" id="masterdiv">
+    <div class="row cus-root-container">
+      <div class="customer-container">
+
+        <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+          rejectButtonStyleClass="p-button-raised p-button-danger"
+          acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+          acceptLabel="Si"></p-confirmDialog>
+        <p-toast></p-toast>
+
+        <div class="pt-4 pb-3" style="text-align: center;">
+          <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+        </div>
+        <div class="btn-group container-buttons">
+          <div class="button-create">
+            <button pButton pRipple type="button" label="Crear Nueva" class="p-button-raised" icon="pi pi-plus-circle"
+              (click)="create()"></button>
+          </div>
+
+          <div class="button-wildcard">
+            <button pButton pRipple type="button" label="Listado De Wild Cards" class="p-button-raised p-button-outlined"
+              icon="pi pi-sliders-v" (click)="viewWildcards()"></button>
+          </div>
+        </div>
+
+
+        <p-table #dt1 dataKey="id" [value]="plantillaLista" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+          [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand"
+          [showCurrentPageReport]="true" responsiveLayout="scroll" [loading]="spinner"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+          [rowsPerPageOptions]="[10,25,50]" [globalFilterFields]="[
+                    'nombre', 'usuarioCrea.username', 'categoria.nombre', 'proceso.nombre']">
+
+          <ng-template pTemplate="caption">
+            <div class="flex" style="text-align: center;">
+              <input pInputText type="text" class="input-search"
+                (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+              <i class="pi pi-search icon-search"></i>
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate="paginatorleft">
+            <p-button icon="pi pi-refresh" (onClick)="loadData()"></p-button>
+          </ng-template>
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th pResizableColumn style="flex-basis:8%;" class="th-class">NOMBRE</th>
+              <th pResizableColumn style="flex-basis:12%;" class="th-class">FECHA DE CREACIÓN</th>
+              <th pResizableColumn style="flex-basis:13%;" class="th-class">ESTADO</th>
+              <th pResizableColumn style="flex-basis:10%;" class="th-class">CATEGORÍA</th>
+              <th pResizableColumn style="flex-basis:17%;" class="th-class">PROCESO</th>
+              <th pResizableColumn style="flex-basis:8%;" class="th-class">ACCIÓN</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-template>
+            <tr>
+              <td style="flex-basis:8%; white-space: collapse" class="tr-class"> {{ template.nombre }} </td>
+              <td style="flex-basis:12%; white-space: collapse" class="tr-class"> {{ template.cuando | date:
+                'yyyy-MM-ddhh:mm a' }} </td>
+              <td style="flex-basis:13%; white-space: collapse" class="tr-class"> {{ template.estado ? 'Activo'
+                :'Inactivo' }} </td>
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class"> {{ template.categoria }} </td>
+              <td style="flex-basis:17%; white-space: collapse" class="tr-class"> {{ template.proceso }} </td>
+              <td style="flex-basis:8%; text-align: center; white-space: collapse" class="tr-class">
+                <div class="pe-2">
+                  <button pButton pRipple type="button" class="p-button-raised p-button-success" icon="pi pi-pencil"
+                    (click)="edit(template)"></button>
+                </div>
+                <div>
+                  <button pButton pRipple type="button" class="p-button-raised p-button-danger" icon="pi pi-trash"
+                    (click)="delete(template)"></button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-dialog header="{{textDialog}}" [(visible)]="showDialogPlantilla" [modal]="true" [style]="{width: '60vw'}"
+  [maximizable]="true" [draggable]="false" [resizable]="true">
+
+  <!-- Nombre -->
+  <div class="p-input">
+    <label for="float-input-nombre">Nombre</label><br>
+    <input type="text" id="float-input-nombre" aria-describedby="nombre-help" [style]="{'width':'100%'}" pInputText
+      [(ngModel)]="plantillaView.nombre" [readOnly]="readonlyDialog" /><br>
+    <small id="nombre-help">Nombre De La Plantilla.</small>
+    <div class="help-text" *ngIf="plantillaView.nombre == null">(Este Campo Es Obligatorio)</div>
+    <p-divider layout="horizontal"></p-divider>
+  </div>
+  <!-- Nombre -->
+
+  <!-- Cuando -->
+  <div class="p-input" *ngIf="showInputDialog">
+    <label for="float-input-cuando">Fecha De Creación</label><br>
+    <p-calendar id="float-input-cuando" aria-describedby="cuando-help" [style]="{'width':'100%'}"
+      [(ngModel)]="plantillaView.cuando" [disabled]="true"></p-calendar><br>
+    <small id="cuando-help">Fecha De Creación De La Plantilla.</small>
+    <p-divider layout="horizontal"></p-divider>
+  </div>
+  <!-- Cuando -->
+
+  <!-- Estado -->
+  <div class="p-input">
+    <label for="float-input-estado">Estado (Habilitada/Deshabilitada)</label><br>
+    <p-inputSwitch id="float-input-estado" aria-describedby="estado-help"
+      [(ngModel)]="plantillaView.estado"></p-inputSwitch><br>
+    <small id="estado-help">Estado De La Plantilla.</small>
+    <p-divider layout="horizontal"></p-divider>
+  </div>
+  <!-- Estado -->
+
+  <!-- Categoria -->
+  <div class="p-input">
+    <label for="float-input-categoria">Categoría</label><br>
+    <p-dropdown id="float-input-categoria" aria-describedby="categoria-help" [style]="{'width':'100%'}"
+      [options]="categorias" [(ngModel)]="plantillaView.categoriaId" optionLabel="nombre" [autoDisplayFirst]="autoDisplay"
+      optionValue="id" [virtualScroll]="true" [itemSize]="20" ></p-dropdown><br>
+    <small id="categoria-help">Establecer La Categoría A La Que Pertenece La Plantilla.</small>
+    <div class="help-text" *ngIf="plantillaView.categoriaId == null">(Este Campo Es Obligatorio)</div>
+    <p-divider layout="horizontal"></p-divider>
+  </div>
+  <!-- Categoria -->
+
+  <!-- Proceso -->
+  <div class="p-input">
+    <label for="float-input-proceso">Proceso</label><br>
+    <p-dropdown id="float-input-proceso" aria-describedby="proceso-help" [style]="{'width':'100%'}" [options]="procesos"
+      [(ngModel)]="plantillaView.procesoId" optionLabel="nombre" [autoDisplayFirst]="autoDisplay" [virtualScroll]="true" [itemSize]="20" 
+      optionValue="id"></p-dropdown><br>
+    <small id="proceso-help">Establecer El Proceso A La Que Pertenece La Plantilla.</small>
+    <div class="help-text" *ngIf="plantillaView.procesoId == null">(Este Campo Es Obligatorio)</div>
+    <p-divider layout="horizontal"></p-divider>
+  </div>
+  <!-- Proceso -->
+
+  <!-- Plantilla -->
+  <div class="p-input">
+    <label for="float-input-plantilla">Plantilla De Office Word (.docx)</label><br>
+    <input type="file" id="float-input-plantilla" aria-describedby="plantilla-help" (change)="onFileChange($event)"
+      accept=".doc, .docx, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+    <small id="plantilla-help">(Máx: 200MB)</small>
+    <p-divider layout="horizontal"></p-divider>
+  </div>
+  <!-- Plantilla -->
+
+  <ng-template pTemplate="footer">
+    <p-button icon="pi pi-save" *ngIf="!showInputDialog" (click)="save()" label="Guardar"
+      styleClass="p-button-outlined p-button-success"></p-button>
+    <p-button icon="pi pi-save" *ngIf="showInputDialog" (click)="update()" label="Actualizar"
+      styleClass="p-button-outlined p-button-success"></p-button>
+    <p-button icon="pi pi-times" (click)="showDialogPlantilla=false" label="Cancelar"
+      styleClass="p-button-outlined p-button-danger"></p-button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog header="LISTADO DE WILDCARDS DEL SISTEMA" [(visible)]="showDialogWildCards" [modal]="true"
+  [style]="{width: '60vw'}" [maximizable]="true" [draggable]="false" [resizable]="false">
+
+  <p-table #dt2 dataKey="id" [value]="wildcards" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+    [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand"
+    [showCurrentPageReport]="true" responsiveLayout="scroll"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" [rowsPerPageOptions]="[10,25,50]"
+    [globalFilterFields]="['nombre']">
+
+    <ng-template pTemplate="caption">
+      <div class="flex" style="text-align: center;">
+        <input pInputText type="text" class="input-search"
+          (input)="dt2.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+        <i class="pi pi-search icon-search"></i>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pResizableColumn style="flex-basis:10%;" class="th-class">NOMBRE</th>
+        <th pResizableColumn style="flex-basis:10%;" class="th-class">VALOR POR DEFECTO</th>
+        <th pResizableColumn style="flex-basis:10%;" class="th-class">DESCRIPCIÓN</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-wildcard>
+      <tr>
+        <td style="flex-basis:10%; white-space: collapse" class="tr-class"> {{ wildcard.nombre }} </td>
+        <td style="flex-basis:10%; white-space: collapse" class="tr-class"> {{ wildcard.valorDefecto }} </td>
+        <td style="flex-basis:10%; white-space: collapse" class="tr-class"> {{ wildcard.descripcion }} </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5">No Se Encontraron Registros.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-dialog>

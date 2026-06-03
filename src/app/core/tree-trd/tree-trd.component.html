@@ -1,0 +1,21 @@
+<div class="container-body">
+
+  <div class="container-tree">
+    <br>
+    <div class="container-button">
+      <button class="button-close" (click)="closeComponent()">X</button>
+    </div>
+    <div class="title">
+      <h1>TABLA DE RETENCIÓN DOCUMENTAL</h1>
+    </div>
+
+    <p-tree [value]="filteredTrds" styleClass="w-full md:w-[30rem]" [loading]="loading" [filter]="true"
+      filterPlaceholder="Buscar...">
+      <ng-template let-trd pTemplate="default">
+        <button *ngIf="trd.selectable" class="trd-class" type="text" (click)="nodeSelect(trd)">{{ trd.label }}</button>
+      </ng-template>
+    </p-tree>
+
+  </div>
+
+</div>

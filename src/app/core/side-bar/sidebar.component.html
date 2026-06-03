@@ -1,0 +1,108 @@
+<div class="sidebar-container" [class.open]="isMenuOpen">
+    <p-sidebar
+      [(visible)]="sidebarVisible"
+      [baseZIndex]="10000"
+      position="left"
+      [style]="{ width: 'fit-content' }"
+      [styleClass]="'custom-sidebar'">
+  
+      <nav class="sidebar-content">
+        <ul class="menu-list" *ngIf="!isAdminRoute()">
+          <li *ngFor="let item of mainMenuItems" [class.open]="item.expanded">
+            <a (click)="toggleSubMenu(item)" [class.has-children]="item.items?.length">
+              <i [class]="item.icon"></i>
+              <span>{{ item.label }}</span>
+              <i
+                class="pi toggle-icon"
+                [ngClass]="{
+                  'pi-angle-down': !item.expanded,
+                  'pi-angle-up': item.expanded
+                }"
+                *ngIf="item.items?.length"
+              ></i>
+            </a>
+  
+            <ul class="submenu" *ngIf="item.items?.length && item.expanded">
+              <li *ngFor="let sub of item.items" class="submenu-item">
+                <a
+                  (click)="sub.action()"
+                  *ngIf="!sub.visible || sub.visible()"
+                  >{{ sub.label }}</a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+  
+        <ul class="menu-list">
+          <li *ngFor="let item of adminMenuItems" [class.open]="item.expanded">
+            <a (click)="toggleSubMenu(item)" *ngIf="item.hidden" [class.has-children]="item.items?.length">
+              <i [class]="item.icon"></i>
+              <span>{{ item.label }}</span>
+              <i
+                class="pi toggle-icon"
+                [ngClass]="{
+                  'pi-angle-down': !item.expanded,
+                  'pi-angle-up': item.expanded
+                }"
+                *ngIf="item.items?.length"
+              ></i>
+            </a>
+  
+            <ul class="submenu" *ngIf="item.items?.length && item.expanded">
+              <li *ngFor="let sub of item.items" class="submenu-item">
+                <a (click)="sub.action()">{{ sub.label }}</a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+  
+        <ul class="menu-list">
+          <li *ngFor="let item of userInfoItems" [class.open]="item.expanded">
+            <a (click)="toggleSubMenu(item)"  [class.has-children]="item.items?.length">
+              <i [class]="item.icon"></i>
+              <span>{{ item.label }}</span>
+              <i
+                class="pi toggle-icon"
+                [ngClass]="{
+                  'pi-angle-down': !item.expanded,
+                  'pi-angle-up': item.expanded
+                }"
+                *ngIf="item.items?.length"
+              ></i>
+            </a>
+  
+            <ul class="submenu-user" *ngIf="item.items?.length && item.expanded">
+              <li *ngFor="let sub of item.items" class="submenu-item-user">
+                <i [class]="sub.icon"></i>
+                <span (click)="sub.action()">{{ sub.label }}</span>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+  
+      <div class="sidebar-footer">
+        <img
+          loading="lazy"
+          src="/sigde/assets/img/login/logo-ejc.png"
+          alt="EJC-LOGO"
+          class="logo-ejc"
+        />
+      </div>
+    </p-sidebar>
+  
+    <div class="header-controls">
+      <img 
+        src="/sigde/assets/img/login/letrasSigdeBase.png" 
+        alt="Home" 
+        class="home-icon"
+        (click)="redirectBandeja()"
+      />
+      <button
+        pButton
+        icon="pi pi-bars"
+        class="menu-toggle"
+        (click)="toggleSidebar()"
+      ></button>
+    </div>
+  </div>

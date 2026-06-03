@@ -1,0 +1,93 @@
+.container-body {
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-container {
+  /* Restamos espacio para el botón de abajo si es necesario, o usamos flex-grow */
+  flex-grow: 1;
+  width: 100%;
+  position: relative;
+  /* Necesario para las capas absolutas */
+  background-color: #f4f4f4;
+  /* Fondo gris suave para imágenes transparentes */
+  overflow: hidden;
+}
+
+/* Ajustes específicos para cuando es imagen */
+.image-viewer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: auto;
+  /* Permite scroll si la imagen es gigante */
+}
+
+.image-viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border: 1px solid #ccc;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* --- CAPA MAESTRA DE MARCAS DE AGUA --- */
+.watermark-layer {
+  position: absolute;
+  /* Top 53px asumiendo la barra del PDF. Si es imagen, podrías querer ponerlo en 0 */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  z-index: 10;
+  pointer-events: none;
+  /* CRÍTICO: Permite click a través */
+  overflow: hidden;
+
+  /* Grid para el usuario */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(auto-fill, 1fr);
+  gap: 50px;
+  align-items: center;
+  justify-items: center;
+  padding: 20px;
+}
+
+/* Marca de Agua: USUARIO (Grid) */
+.watermark-item {
+  color: rgba(128, 128, 128, 0.15);
+  font-size: 2rem;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Marca de Agua: ORFEO (Posicionada manualmente) */
+.watermark-orfeo {
+  position: absolute;
+  /* Esto permite usar los style="top:..." del HTML */
+  color: rgba(255, 0, 0, 0.15);
+  /* Un rojo muy suave para diferenciar, o gris si prefieres */
+  font-size: 3rem;
+  /* Un poco más grande para destacar */
+  font-weight: 900;
+  text-transform: uppercase;
+  transform: rotate(-45deg);
+  /* Rotación clásica */
+  user-select: none;
+  z-index: 11;
+  /* Encima del grid de usuarios */
+}
+
+.download-section {
+  padding: 10px;
+  background: #fff;
+  border-top: 1px solid #ddd;
+}

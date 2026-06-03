@@ -1,0 +1,50 @@
+<br><br>
+<p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000" rejectButtonStyleClass="p-button-raised p-button-danger"
+  acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+  acceptLabel="Si"></p-confirmDialog>
+<p-toast></p-toast>
+<p-panel header="{{headerText}}">
+  <p-table #dt1 dataKey="id" [value]="plantillas" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+    [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand"
+    [showCurrentPageReport]="true" responsiveLayout="scroll" [loading]="spinner"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" [globalFilterFields]="[
+                    'nombre', 'usuarioCrea.username', 'categoria.nombre', 'grupo.nombre']">
+
+    <ng-template pTemplate="caption">
+      <div class="flex" style="text-align: center;">
+        <input pInputText type="text" class="input-search"
+          (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+        <i class="pi pi-search icon-search"></i>
+      </div>
+    </ng-template>
+    <ng-template pTemplate="header">
+      <tr>
+        <th pResizableColumn style="flex-basis:10%;" class="th-class">CATEGORIA</th>
+        <th pResizableColumn style="flex-basis:8%;" class="th-class">NOMBRE</th>
+        <th pResizableColumn style="flex-basis:8%;" class="th-class">DESCARGAR</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-template>
+      <tr>
+        <td style="flex-basis:10%; white-space: collapse" class="tr-class"> {{ template.categoria }} </td>
+        <td style="flex-basis:8%; white-space: collapse" class="tr-class"> {{ template.nombre }} </td>
+        <td style="flex-basis:8%; text-align: center; white-space: collapse" class="tr-class">
+          <div class="pe-2">
+            <button pButton pRipple type="button" class="p-button-raised p-button-info" icon="pi pi-cloud-download"
+              (click)="download(template)"></button>
+          </div>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5">No Se Encontraron Registros.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-panel>
+
+
+<!-- SPINNER -->
+<app-spinner *ngIf="spinner"></app-spinner>
+<!-- SPINNER -->

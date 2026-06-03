@@ -1,0 +1,163 @@
+/* Fondo general */
+.container-body {
+  background-image: url("../../../assets/img/background-sigde/background-white.jpeg");
+  background-repeat: no-repeat; /* Evita que el fondo se repita */
+  background-size: cover; /* Hace que el fondo cubra toda la página */
+  background-attachment: fixed; /* Mantiene el fondo fijo mientras se hace scroll */
+  height: 100%; /* Asegura que el fondo abarque el 100% de la pantalla */
+  margin: 0;
+  padding: 0;
+}
+
+/* Contenedor principal */
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Centra el contenido horizontalmente */
+  margin: 0 auto; /* Centrado horizontal en la página */
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* Título principal de la página */
+.page-title-container {
+  text-align: center;
+  margin-top: 80px; /* Espacio superior e inferior */
+}
+
+.page-title-container h1 {
+  font-size: 2rem; /* Tamaño del título */
+  font-weight: bold; /* Texto en negrita */
+  color: #333; /* Color oscuro */
+  text-transform: uppercase; /* Texto en mayúsculas */
+  letter-spacing: 1px; /* Espaciado entre letras */
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1); /* Sombra ligera */
+}
+
+/* Contenedor de gráficos */
+.charts-container {
+  display: flex;
+  flex-wrap: wrap; /* Permite que los gráficos se ajusten a nuevas filas */
+  gap: 20px; /* Espacio entre los gráficos */
+  margin-top: 20px;
+  width: 100%; /* Ocupa todo el ancho disponible */
+}
+
+/* Estilo de los gráficos */
+.chart {
+  width: 48%; /* Tamaño de los gráficos: dos por fila */
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombra ligera */
+  transition: transform 0.3s ease-in-out; /* Efecto al pasar el cursor */
+}
+
+/* Efecto hover para gráficos */
+.chart:hover {
+  transform: translateY(-5px); /* Eleva el gráfico ligeramente */
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* Sombra más pronunciada */
+}
+
+/* Estilo para gráficos de ancho completo */
+.chart-full-width {
+  width: 100%; /* Ocupa el ancho completo */
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  background-color: #ffffff;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Títulos de los gráficos */
+.chart h3,
+.chart-full-width h3 {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+  color: #555; /* Color más suave para el título */
+  margin-bottom: 15px;
+}
+
+/* Mensaje de carga */
+.chart p,
+.chart-full-width p {
+  text-align: center;
+  font-style: italic;
+  color: #888; /* Color gris claro */
+}
+
+.chart {
+  position: relative;
+  padding-bottom: 50px;
+}
+
+.btn-bottom-right {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 10px 20px 10px 20px;
+  background-color: #3B82F6;
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-bottom-right:hover {
+  background-color: #3B82F6;
+}
+
+.btn-bottom-right-u {
+  position: relative;
+  bottom: 10px;
+  right: 10px;
+  padding: 10px 20px 10px 20px;
+  background-color: #3B82F6;
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Contenedor de los filtros */
+.filtros {
+  display: flex;
+  flex-wrap: wrap; /* Permite que los filtros se ajusten en varias líneas si es necesario */
+  justify-content: space-around; /* Distribuye los filtros uniformemente */
+  align-items: center;  /* Alinea verticalmente los filtros */
+  width: 100%;
+  margin-bottom: 20px; /* Espacio inferior */
+}
+
+/* Estilos para cada mat-form-field */
+.filtros mat-form-field {
+  width: 20%; /* Ajusta el ancho según la cantidad de filtros */
+  margin: 10px;
+}
+
+/* Estilos para los checkboxes */
+.checkbox-group {
+  display: flex;
+  flex-direction: column; /* Organiza los checkboxes en una columna */
+  margin: 10px;
+}
+/* Ajustar el ancho del mat-option */
+.mat-option {
+  width: 300px; /* Ajusta este valor según tus necesidades */
+}
+
+/* Ajustar el tamaño de la fuente del mat-option */
+.mat-option span {
+  font-size: 8px; /* Ajusta este valor según tus necesidades */
+}
+
+
+.container-tree{
+  margin-right: 34%;
+  margin-left: -20%;
+  margin-top: 10% !important;
+}

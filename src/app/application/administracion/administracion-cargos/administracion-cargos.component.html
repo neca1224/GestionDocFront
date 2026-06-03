@@ -1,0 +1,109 @@
+<div class="customer-body">
+  <div class="container-fluid" id="masterdiv">
+    <app-spinner *ngIf="spinner"></app-spinner>
+    <div class="row cus-root-container">
+      <div class="customer-container">
+
+        <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+          rejectButtonStyleClass="p-button-raised p-button-danger"
+          acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+          acceptLabel="Si"></p-confirmDialog>
+        <p-toast></p-toast>
+
+        <div class="pt-4 pb-3" style="text-align: center;">
+          <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+        </div>
+
+        <div>
+          <button pButton pRipple (click)="newPosition()" type="button" label="Crear Nuevo" class="p-button-raised"
+            icon="pi pi-plus-circle"></button>
+        </div>
+
+        <!-- START OF TABLE FOR CARGOS -->
+        <p-table #dt1 dataKey="id" [value]="positionModel" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+          [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand" [loading]="spinner"
+          [showCurrentPageReport]="true" [sortField]="'codigo'" [sortOrder]="1" responsiveLayout="scroll"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+          [globalFilterFields]="['nombre']">
+
+          <ng-template pTemplate="caption">
+            <div class="flex" style="text-align: center;">
+              <input pInputText type="text" class="input-search"
+                (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+              <i class="pi pi-search icon-search"></i>
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate="paginatorleft">
+            <p-button icon="pi pi-refresh" (onClick)="loadData()"></p-button>
+          </ng-template>
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th pResizableColumn style="flex-basis: 70%;" class="th-class">CARGO</th>
+              <th pResizableColumn style="flex-basis: 8%;" class="th-class">ACCIÓN</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-positions>
+            <tr>
+              <td style="flex-basis: 70%; white-space: collapse" class="tr-class">
+                {{ positions.nombre }}
+              </td>
+              <td style="flex-basis: 8%; text-align: center; white-space: collapse" class="tr-class">
+                <div class="pe-2">
+                  <button pButton pRipple (click)="editPosition(positions)" type="button"
+                    class="p-button-raised p-button-success me-2" icon="pi pi-user-edit"></button>
+                  <button pButton pRipple (click)="delete(positions)" type="button"
+                    class="p-button-raised p-button-danger" icon="pi pi-trash"></button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+
+        <!-- START DIALOG FOR CREATE AND EDIT CARGOS -->
+        <p-dialog header="{{modalTittle}}" [(visible)]="displayModalPositions" [modal]="true" [style]="{width: '60vw'}"
+          [draggable]="false" [resizable]="false" [closeOnEscape]="false" [closable]="false">
+
+          <div class="p-fluid grid mt-4">
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <input type="text" id="name" [(ngModel)]="positionView.nombre" pInputText autocomplete="off"
+                  [required]="true" style="text-transform: uppercase;" style="text-transform: uppercase;">
+                <label for="name">Cargo</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="positionView.nombre == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+          </div>
+          <ng-template pTemplate="footer">
+            <p-button icon="pi pi-check" (click)="onSubmit()" label="Guardar"
+              styleClass="p-button-outlined p-button-success"></p-button>
+
+            <p-button icon="pi pi-times" (click)="displayModalPositions=false" label="Cancelar"
+              styleClass="p-button-outlined p-button-danger"></p-button>
+          </ng-template>
+        </p-dialog>
+
+        <!-- START DIALOG FOR DELETE -->
+        <p-dialog header="Confirmación" [(visible)]="displayModalPositionsDelete" [modal]="true" [closable]="false">
+          <p>¿Está Seguro Que Desea Eliminar El Cargo: {{ positionView.nombre }}?</p>
+          <p-footer>
+            <button pButton pRipple type="button" label="Si" class="p-button-outlined p-button-success"
+              icon="pi pi-check" (click)="confirmDeletePositions()"></button>
+            <button pButton pRipple type="button" label="No" class="p-button-outlined p-button-danger"
+              icon="pi pi-times" (click)="cancelDeletePositions()"></button>
+          </p-footer>
+        </p-dialog>
+        <!-- END DIALOG FOR DELETE -->
+      </div>
+    </div>
+  </div>
+</div>

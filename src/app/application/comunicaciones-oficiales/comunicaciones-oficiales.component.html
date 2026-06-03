@@ -1,0 +1,124 @@
+<div class="container-fluid" id="masterdiv">
+    <app-spinner *ngIf="spinner"></app-spinner>
+
+    <div class="row cus-root-container">
+        <div class="col-xs-12 p-5">
+            <p-toast></p-toast>
+
+            <div class="pt-4 pb-3" style="text-align: center;">
+                <p style="font-weight: bold; font-size: xx-large;">{{ pageTitle }}</p>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-12 p-fluid">
+                    <label class="mb-2" for="radicado">Numeros De Radicado</label><br>
+                    <p-chips name="radicado" id="radicado" [(ngModel)]="listCommunications" separator=","
+                        placeholder="Ponga El Radicado Y Oprima La Tecla ',' Para Adjuntar Mas" (onAdd)="validateChip($event)"></p-chips>
+                </div>
+                <div class="help-text-optional">Ingrese Todos Los Radicados Para Una Misma Dependencia.</div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-6 p-fluid">
+                    <label class="mb-2" for="observation">Observación</label><br>
+                    <input type="text" id="observation" [(ngModel)]="this.dtoCommunications.docObs" pInputText
+                        autocomplete="off" [maxLength]="250" placeholder="Ingrese Su Observacion">
+                </div>
+                <div class="col-6 p-fluid">
+                    <label class="mb-2" for="dependence">Dependencia Destino</label><br>
+                    <div class="p-inputgroup">
+                        <input aria-describedby="dependencia-help" type="text" name="dependence" id="dependence"
+                            class="full-width-input" [(ngModel)]="dependencia.nombre" pInputText readonly
+                            placeholder="Seleccione La Dependencia De Destino">
+                        <p-button (click)="showTreeDependence()">Seleccionar</p-button><br>
+                    </div>
+                </div>
+                <app-tree-dependence *ngIf="treeDependence" (dependence)="dependenceSelected($event)"
+                    (close)="hiddenTreeDependence()"></app-tree-dependence>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12 p-fluid">
+                    <label class="mb-2" for="float-input-cargos">Cargos del usuario</label><br>
+                    <p-dropdown id="float-input-cargos" aria-describedby="cargos-help" [options]="listPositions"
+                        [(ngModel)]="positionCurrentUser" optionLabel="nombre" (ngModelChange)="onInputChange($event)"
+                        [virtualScroll]="true" [itemSize]="20" 
+                        [autoDisplayFirst]="false" placeholder="Seleccione El Cargo Para El Documento"></p-dropdown>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-start"
+                    *ngIf="listCommunications.length > 0 && this.dtoCommunications.nomCarg && this.dependencia?.id && this.dtoCommunications.nomCarg">
+                    <button pButton pRipple type="button" label="Consultar" class="p-button-raised" icon="pi pi-search"
+                        (click)="searchCommunications()"></button>
+                </div>
+            </div>
+            <div class="row mb-3">
+                <p-table #dt1 dataKey="id" [value]="listCommunicationsSearch" styleClass="p-datatable-gridlines"
+                    [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10"
+                    columnResizeMode="expand" [sortField]="'serieName'" [showCurrentPageReport]="true"
+                    responsiveLayout="scroll"
+                    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+                    [rowsPerPageOptions]="[10,25,50]"
+                    [globalFilterFields]="['docRad','docAsu','orgSig','desSig','claNom']">
+
+                    <ng-template pTemplate="caption">
+                        <div class="flex" style="text-align: center;">
+                            <input pInputText type="text" class="input-search"
+                                (input)="dt1.filterGlobal($any($event.target).value, 'contains')"
+                                placeholder="Buscar...">
+                            <i class="pi pi-search icon-search"></i>
+                        </div>
+                    </ng-template>
+
+                    <ng-template pTemplate="paginatorleft">
+                        <!-- <p-button icon="pi pi-refresh" (onClick)="loadData()"></p-button> -->
+                    </ng-template>
+
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pResizableColumn style="flex-basis:10%;" class="th-class">RADICADO</th>
+                            <th pResizableColumn style="flex-basis:25%;" class="th-class">ASUNTO</th>
+                            <th pResizableColumn style="flex-basis:10%;" class="th-class">ORIGEN</th>
+                            <th pResizableColumn style="flex-basis:10%;" class="th-class">DESTINO</th>
+                            <th pResizableColumn style="flex-basis:15%;" class="th-class">NIVEL CLASIFICACION</th>
+                            <th pResizableColumn style="flex-basis:5%;" class="th-class">NUMERO FOLIOS</th>
+                            <th pResizableColumn style="flex-basis:5%;" class="th-class">ACCIÓN</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-comOfc>
+                        <tr>
+                            <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                                {{ comOfc.docRad }} </td>
+                            <td style="flex-basis:25%; white-space: collapse" class="tr-class">
+                                {{ comOfc.docAsu }} </td>
+                            <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                                {{ comOfc.orgSig }} </td>
+                            <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                                {{ comOfc.desSig }} </td>
+                            <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+                                {{ comOfc.claNom }} </td>
+                            <td style="flex-basis:5%; white-space: collapse" class="tr-class">
+                                {{ comOfc.docPag }} </td>
+                            <td style="flex-basis:5%; text-align: center; white-space: collapse" class="tr-class">
+                                <div class="pe-2">
+                                    <button pButton pRipple type="button" class="p-button-outlined p-button-danger"
+                                        icon="pi pi-trash" (click)="removeCommunication(comOfc)"></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="5">No Se Encontraron Registros.</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+            <div class="row mb-3">
+                <div class="col-12 d-flex justify-content-end" *ngIf="listCommunicationsSearch.length > 0">
+                    <button pButton pRipple type="button" label="Descargar" class="p-button-outlined p-button-success"
+                        icon="pi pi-file-excel" (click)="downloadCommunications(listCommunicationsSearch)"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+  <app-splash-screen [duration]="2" [animationDuration]="0.5"></app-splash-screen>
+  <div class="app-container">
+    <div class="sidebar" *ngIf="shouldShowSidebar()">
+      <app-sidebar></app-sidebar>
+    </div>
+    <div class="megamenu" *ngIf="shouldShowSidebar()">
+      <app-megamenu></app-megamenu>
+    </div>
+    <div class="main-content">
+      <router-outlet> </router-outlet>
+    </div>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,53 @@
+.container-body{
+  width: 120vh;
+}
+.container-buttons{
+  text-align: center;
+}
+
+.icon-search {
+  position: relative;
+  margin-left: -2%;
+  color: rgb(187, 191, 194);
+}
+
+.input-search {
+  width: 30%;
+  border-radius: 20px;
+  padding-left: 20px;
+  height: 40px;
+  font-size: small;
+  border: 1px solid rgb(187, 191, 194);
+}
+
+.th-class {
+  background-color: rgb(215, 218, 221) !important;
+  font-size: small;
+}
+
+.tr-class {
+  background-color: transparent !important;
+  font-size: small;
+}
+
+.table-styles {
+  background-color: red !important;
+}
+
+.button-update{
+  margin: 10px 10px;
+}
+
+.help-text {
+  color: red;
+  font-weight: bold;
+  font-style: italic;
+  font-size: small;
+}
+
+.help-text-optional {
+  color: black;
+  font-weight: bold;
+  font-style: italic;
+  font-size: small;
+}

@@ -1,0 +1,369 @@
+<div class="container-body">
+  <p-blockUI [blocked]="spinnerVisualizacion">
+    <app-spinner *ngIf="spinnerVisualizacion"></app-spinner>
+  </p-blockUI>
+
+  <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+    rejectButtonStyleClass="p-button-raised p-button-danger" acceptButtonStyleClass="p-button-raised p-button-info"
+    [closeOnEscape]="false" [closable]="false" acceptLabel="Si"></p-confirmDialog>
+  <p-toast></p-toast>
+
+  <!-- MODO SOLO BOTÓN (para búsqueda avanzada) -->
+  <div *ngIf="buttonOnly">
+    <p-button (click)="showDialog()" icon="pi pi-history" label="{{headerText}}"
+      styleClass="p-button-raised p-button-success"></p-button>
+  </div>
+
+  <!-- MODO COMPLETO CON PANELES (para vista de documento) -->
+  <div *ngIf="!buttonOnly">
+    <br><br>
+
+    <!-- RADIACION DE SALIDA -->
+    <p-panel class="panel-generic" *ngIf="instanceProcess.proceso.indicativo == '1'">
+      <ng-template pTemplate="header">
+        <p-button (click)="showDialog()" icon="pi pi-external-link" label="{{headerText}}"></p-button>
+      </ng-template>
+      <p><strong>Fecha De Creación Documento:</strong>{{instanceProcess.cuando??"" | date: 'yyyy-MM-dd hh:mm a'}}</p>
+      <p><strong>Fecha Última Acción:</strong>{{instanceProcess.cuandoMod??"" | date: 'yyyy-MM-dd hh:mm a'}}</p>
+      <p><strong>Proceso:</strong>{{instanceProcess.proceso.nombre??"" }}</p>
+      <p><strong>Estado:</strong>{{instanceProcess.procesoEstado.nombre??"" }}</p>
+      <p><strong>
+          Usuario
+          Asignado:</strong>{{instanceProcess.usuarioAsignado.grado.sigla??""}}.{{instanceProcess.usuarioAsignado.nombre??""
+        }}</p>
+
+      <p *ngIf="instanceProcess.usuarioMod">
+        <strong>Enviado Por:</strong>
+        {{instanceProcess.usuarioMod.grado.sigla??""}}.{{instanceProcess.usuarioMod.nombre??"" }}
+      </p>
+
+      <p><strong>Elabora:</strong>{{instanceProcess.usuarioCrea.grado.sigla??""
+        }}.{{instanceProcess.usuarioCrea.nombre??"" }}</p>
+      <p *ngIf="instanceProcess.documento.cargoElabora"><strong>Cargo
+          Elabora:</strong>{{instanceProcess.documento.cargoElabora?.nombre??"" }}</p>
+      <p><strong>Revisó:</strong>{{revisos.length == 0?"Nadie":"" }}</p>
+      <div *ngFor="let reviso of revisos">
+        <ul>
+          <li>
+            {{ reviso.usuarioReviso.grado.sigla??"" }}.{{ reviso.usuarioReviso.nombre??"" }}
+          </li>
+        </ul>
+      </div>
+      <p><strong>Visto Bueno:</strong>{{vistoBuenos.length == 0?"Nadie":"" }}</p>
+      <div *ngFor="let vistoBueno of vistoBuenos">
+        <ul>
+          <li>
+            {{ vistoBueno.usuarioVistoBueno.grado.sigla??"" }}.{{ vistoBueno.usuarioVistoBueno.nombre??"" }}
+          </li>
+        </ul>
+      </div>
+      <p><strong>Firma:</strong>{{firmas.length == 0?"Nadie":"" }}</p>
+      <div *ngFor="let firma of firmas">
+        <ul>
+          <li>
+            {{ firma.usuarioFirma.grado.sigla??"" }}.{{ firma.usuarioFirma.nombre??"" }}
+          </li>
+        </ul>
+      </div>
+    </p-panel>
+
+    <!-- RADICACION DE ENTRADA -->
+    <p-panel header="{{headerText}}" *ngIf="instanceProcess.proceso.indicativo == '2'">
+      <p><strong>Fecha De Creación Documento:</strong>{{instanceProcess.cuando??"" | date: 'yyyy-MM-dd hh:mm a'}}</p>
+      <p><strong>Fecha Última Acción:</strong>{{instanceProcess.cuandoMod??"" | date: 'yyyy-MM-dd hh:mm a'}}</p>
+      <p><strong>Proceso:</strong>{{instanceProcess.proceso.nombre??"" }}</p>
+      <p><strong>Estado:</strong>{{instanceProcess.procesoEstado.nombre??"" }}</p>
+      <p><strong>
+          Usuario
+          Asignado:</strong>{{instanceProcess.usuarioAsignado.grado.sigla??""}}.{{instanceProcess.usuarioAsignado.nombre??""
+        }}</p>
+
+      <p *ngIf="instanceProcess.usuarioMod">
+        <strong>Enviado Por:</strong>
+        {{instanceProcess.usuarioMod.grado.sigla??""}}.{{instanceProcess.usuarioMod.nombre??"" }}
+      </p>
+
+      <p><strong>Elabora:</strong>{{instanceProcess.usuarioCrea.grado.sigla??""
+        }}.{{instanceProcess.usuarioCrea.nombre??"" }}</p>
+      <p *ngIf="instanceProcess.documento.cargoElabora"><strong>Cargo
+          Elabora:</strong>{{instanceProcess.documento.cargoElabora?.nombre??"" }}</p>
+    </p-panel>
+
+    <!-- RADICACION INTERNA -->
+    <p-panel class="panel-generic" *ngIf="instanceProcess.proceso.indicativo == '3'">
+      <ng-template pTemplate="header">
+        <p-button (click)="showDialog()" icon="pi pi-external-link" label="{{headerText}}"></p-button>
+      </ng-template>
+      <p><strong>Fecha De Creación Documento:</strong>{{instanceProcess.cuando??"" | date: 'yyyy-MM-dd hh:mm a'}}</p>
+      <p><strong>Fecha Última Acción:</strong>{{instanceProcess.cuandoMod??"" | date: 'yyyy-MM-dd hh:mm a'}}</p>
+      <p><strong>Proceso:</strong>{{instanceProcess.proceso.nombre??"" }}</p>
+      <p><strong>Estado:</strong>{{instanceProcess.procesoEstado.nombre??"" }}</p>
+      <p><strong>
+          Usuario
+          Asignado:</strong>{{instanceProcess.usuarioAsignado.grado.sigla??""}}.{{instanceProcess.usuarioAsignado.nombre??""
+        }}</p>
+
+      <p *ngIf="instanceProcess.usuarioMod">
+        <strong>Enviado Por:</strong>
+        {{instanceProcess.usuarioMod.grado.sigla??""}}.{{instanceProcess.usuarioMod.nombre??"" }}
+      </p>
+
+      <p><strong>Elabora:</strong>{{instanceProcess.usuarioCrea.grado.sigla??""
+        }}.{{instanceProcess.usuarioCrea.nombre??"" }}</p>
+      <p *ngIf="instanceProcess.documento.cargoElabora"><strong>Cargo
+          Elabora:</strong>{{instanceProcess.documento.cargoElabora?.nombre??"" }}</p>
+      <p><strong>Revisó:</strong>{{revisos.length == 0?"Nadie":"" }}</p>
+      <div *ngFor="let reviso of revisos">
+        <ul>
+          <li>
+            {{ reviso.usuarioReviso.grado.sigla??"" }}.{{ reviso.usuarioReviso.nombre??"" }}
+          </li>
+        </ul>
+      </div>
+      <p><strong>Visto Bueno:</strong>{{vistoBuenos.length == 0?"Nadie":"" }}</p>
+      <div *ngFor="let vistoBueno of vistoBuenos">
+        <ul>
+          <li>
+            {{ vistoBueno.usuarioVistoBueno.grado.sigla??"" }}.{{ vistoBueno.usuarioVistoBueno.nombre??"" }}
+          </li>
+        </ul>
+      </div>
+      <p><strong>Firma:</strong>{{firmas.length == 0?"Nadie":"" }}</p>
+      <div *ngFor="let firma of firmas">
+        <ul>
+          <li>
+            {{ firma.usuarioFirma.grado.sigla??"" }}.{{ firma.usuarioFirma.nombre??"" }}
+          </li>
+        </ul>
+      </div>
+    </p-panel>
+
+    <!-- RADICACION DE ACTOS ADMINISTRATIVOS -->
+    <p-panel class="panel-generic" *ngIf="instanceProcess.proceso.indicativo == '4'">
+      <ng-template pTemplate="header">
+        <p-button (click)="showDialog()" icon="pi pi-external-link" label="{{headerText}}"></p-button>
+      </ng-template>
+      <p><strong>Fecha De Creación Documento:</strong>{{instanceProcess.cuando??"" | date: 'yyyy-MM-dd hh:mm a'}}</p>
+      <p><strong>Fecha Última Acción:</strong>{{instanceProcess.cuandoMod??"" | date: 'yyyy-MM-dd hh:mm a'}}</p>
+      <p><strong>Proceso:</strong>{{instanceProcess.proceso.nombre??"" }}</p>
+      <p><strong>Estado:</strong>{{instanceProcess.procesoEstado.nombre??"" }}</p>
+      <p><strong>
+          Usuario
+          Asignado:</strong>{{instanceProcess.usuarioAsignado.grado.sigla??""}}.{{instanceProcess.usuarioAsignado.nombre??""
+        }}</p>
+
+      <p *ngIf="instanceProcess.usuarioMod">
+        <strong>Enviado Por:</strong>
+        {{instanceProcess.usuarioMod.grado.sigla??""}}.{{instanceProcess.usuarioMod.nombre??"" }}
+      </p>
+
+      <p><strong>Elabora:</strong>{{instanceProcess.usuarioCrea.grado.sigla??""
+        }}.{{instanceProcess.usuarioCrea.nombre??"" }}</p>
+      <p *ngIf="instanceProcess.documento.cargoElabora"><strong>Cargo
+          Elabora:</strong>{{instanceProcess.documento.cargoElabora?.nombre??"" }}</p>
+    </p-panel>
+
+    <!-- RADICACION INTERNA MANUSCRITA -->
+    <p-panel class="panel-generic" *ngIf="instanceProcess.proceso.indicativo == '5'">
+      <ng-template pTemplate="header">
+        <p-button (click)="showDialog()" icon="pi pi-external-link" label="{{headerText}}"></p-button>
+      </ng-template>
+      <p><strong>Fecha De Creación Documento:</strong>{{instanceProcess.cuando??"" | date: 'yyyy-MM-dd hh:mm a'}}</p>
+      <p><strong>Fecha Última Acción:</strong>{{instanceProcess.cuandoMod??"" | date: 'yyyy-MM-dd hh:mm a'}}</p>
+      <p><strong>Proceso:</strong>{{instanceProcess.proceso.nombre??"" }}</p>
+      <p><strong>Estado:</strong>{{instanceProcess.procesoEstado.nombre??"" }}</p>
+      <p><strong>
+          Usuario
+          Asignado:</strong>{{instanceProcess.usuarioAsignado.grado.sigla??""}}.{{instanceProcess.usuarioAsignado.nombre??""
+        }}</p>
+
+      <p *ngIf="instanceProcess.usuarioMod">
+        <strong>Enviado Por:</strong>
+        {{instanceProcess.usuarioMod.grado.sigla??""}}.{{instanceProcess.usuarioMod.nombre??"" }}
+      </p>
+
+      <p><strong>Elabora:</strong>{{instanceProcess.usuarioCrea.grado.sigla??""
+        }}.{{instanceProcess.usuarioCrea.nombre??"" }}</p>
+      <p *ngIf="instanceProcess.documento.cargoElabora"><strong>Cargo
+          Elabora:</strong>{{instanceProcess.documento.cargoElabora?.nombre??"" }}</p>
+      <p><strong>Revisó:</strong>{{revisos.length == 0?"Nadie":"" }}</p>
+      <div *ngFor="let reviso of revisos">
+        <ul>
+          <li>
+            {{ reviso.usuarioReviso.grado.sigla??"" }}.{{ reviso.usuarioReviso.nombre??"" }}
+          </li>
+        </ul>
+      </div>
+      <p><strong>Visto Bueno:</strong>{{vistoBuenos.length == 0?"Nadie":"" }}</p>
+      <div *ngFor="let vistoBueno of vistoBuenos">
+        <ul>
+          <li>
+            {{ vistoBueno.usuarioVistoBueno.grado.sigla??"" }}.{{ vistoBueno.usuarioVistoBueno.nombre??"" }}
+          </li>
+        </ul>
+      </div>
+      <p><strong>Firma:</strong>{{firmas.length == 0?"Nadie":"" }}</p>
+      <div *ngFor="let firma of firmas">
+        <ul>
+          <li>
+            {{ firma.usuarioFirma.grado.sigla??"" }}.{{ firma.usuarioFirma.nombre??"" }}
+          </li>
+        </ul>
+      </div>
+    </p-panel>
+
+  </div>
+  <!-- FIN MODO COMPLETO -->
+
+  <!-- DIÁLOGO (disponible para ambos modos) -->
+
+  <p-dialog header="HISTORIAL DEL DOCUMENTO" [(visible)]="visible" [modal]="true" [style]="{ width: '60vw' }"
+    [draggable]="false" [resizable]="true">
+
+    <!-- SELECT BUTTON PARA CAMBIAR ENTRE VISTAS -->
+    <div class="mb-3">
+      <p-selectButton [options]="viewOptions" [(ngModel)]="selectedView" (onChange)="onViewChange($event)"
+        optionLabel="label" optionValue="value"></p-selectButton>
+    </div>
+
+    <!-- VISTA: HISTORIAL -->
+    <div *ngIf="selectedView === 'historial'">
+      <div *ngIf="history.length == 0">
+        <h2>No Se Encontraron Registros.</h2>
+      </div>
+      <div *ngIf="history.length > 0">
+
+        <!-- START OF TABLE -->
+        <p-table #dt1 dataKey="id" [value]="history" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+          [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand"
+          [showCurrentPageReport]="true" responsiveLayout="scroll"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+          [rowsPerPageOptions]="[10,25,50]">
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th pResizableColumn style="flex-basis:12%; white-space: collapse" class="th-class">ACCIÓN REALIZADA POR</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">ASIGNADO A</th>
+              <th pResizableColumn style="flex-basis:12%; white-space: collapse" class="th-class">FECHA Y HORA</th>
+              <th pResizableColumn style="flex-basis:20%; white-space: collapse" class="th-class">ESTADO</th>
+              <th pResizableColumn style="flex-basis:20%; white-space: collapse" class="th-class">DETALLE</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-instance>
+            <tr>
+
+              <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                {{instance.usuarioMod.username??"SIN USUARIO"}}</td>
+
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                {{instance.usuarioAsignado.username??"SIN USUARIO"}}</td>
+
+              <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                {{ instance.cuandoMod | date: 'yyyy-MM-dd hh:mm a' }}</td>
+
+              <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                {{instance.procesoEstado.nombre??'SIN ESTADO'}}</td>
+
+              <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                {{ instance.procesoEstado.descripcion??"SIN DESCRIPCIÓN" }}</td>
+
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <!-- END OF TABLE FOR TRAYS -->
+
+
+
+        <!-- START OF TABLE -->
+        <div class="estado" *ngIf="multiDep.length > 0">
+          <p-divider layout="horizontal"></p-divider>
+          <p><strong>Documentos Multidestino:</strong></p>
+          <p-table #dt2 dataKey="id" [value]="multiDep" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+            [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand"
+            [showCurrentPageReport]="true" responsiveLayout="scroll"
+            currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+            [rowsPerPageOptions]="[10,25,50]">
+
+            <ng-template pTemplate="header">
+              <tr>
+                <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">SIGLA</th>
+                <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">NOMBRE</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-dependencia>
+              <tr>
+
+                <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                  {{ dependencia.sigla ?? 'SIN SIGLA' }}</td>
+
+                <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                  {{ dependencia.nombre ?? 'SIN NOMBRE' }}</td>
+
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="5">No Se Encontraron Registros.</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <!-- END OF TABLE FOR TRAYS -->
+
+      </div>
+    </div>
+
+    <!-- VISTA: HISTORIAL DE VISUALIZACIÓN Y DESCARGA -->
+    <div *ngIf="selectedView === 'visualizacion'">
+      <div *ngIf="historyVisualizacion.length == 0 && !spinnerVisualizacion">
+        <h2>No Se Encontraron Registros.</h2>
+      </div>
+      <div *ngIf="historyVisualizacion.length > 0">
+
+        <!-- START OF TABLE -->
+        <p-table #dt3 dataKey="id" [value]="historyVisualizacion" styleClass="p-datatable-gridlines"
+          [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10"
+          columnResizeMode="expand" [showCurrentPageReport]="true" responsiveLayout="scroll"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+          [rowsPerPageOptions]="[10,25,50]">
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">USUARIO</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">FECHA Y HORA</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">COMENTARIO</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-h>
+            <tr>
+
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                {{ h.usuario.username?? "SIN USUARIO" }}</td>
+
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                {{ h.fecha | date: "yyyy-MM-dd hh:mm a" }}</td>
+
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                {{ h.why?? "SIN COMENTARIO" }}</td>
+
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <!-- END OF TABLE FOR TRAYS -->
+
+      </div>
+    </div>
+
+  </p-dialog>
+
+</div>

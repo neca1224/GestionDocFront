@@ -1,0 +1,175 @@
+<div class="container-body" *ngIf="validateUserAsigned">
+  <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+    rejectButtonStyleClass="p-button-raised p-button-danger" acceptButtonStyleClass="p-button-raised p-button-info"
+    [closeOnEscape]="false" [closable]="false" acceptLabel="Si"></p-confirmDialog>
+  <p-toast></p-toast>
+
+  <div class="container-buttons">
+    <div *ngIf="this.documento.isCopy === false">
+      <div *ngFor="let button of buttons" class="btn-group button-update">
+        <p-button styleClass="{{button.styleClass}}" label="{{button.text}}" [disabled]="button.disabled"
+          [hidden]="hiddenButton" (click)="event(button)"></p-button>
+      </div>
+    </div>
+    <div *ngIf="hiddenSave">
+      <p-button styleClass="p-button-raised p-button-success" label="Guardar" (click)="save()"
+        [hidden]="hiddenButton"></p-button>
+    </div>
+    <div *ngIf="this.documento.isCopy === true">
+      <p-button styleClass="p-button-raised p-button-danger" label="Borrar Documento" (click)="buttonDeleteCopy()"
+        [hidden]="hiddenButton"></p-button>
+    </div>
+  </div>
+
+  <!-- START DIALOG FOR ASIGNAR DOCUMENTO A UN USUARIO - UTILIZADO EN EL REVISO, VB Y FIRMA -->
+  <p-dialog [(visible)]="dialogUserAsigned" [modal]="true" [style]="{width: '80vw'}" [draggable]="false"
+    [resizable]="false" header="ASIGNACIÓN DE USUARIO">
+
+    <p-splitter [panelSizes]="[75, 25]" styleClass="mb-5">
+      <ng-template pTemplate>
+        <app-tree-dependence-users (userAsigned)="userAsignedSelected($event)" (recargarUsuFav)="recargarUsuFav($event)" [isFirma]="isFirma"></app-tree-dependence-users>
+      </ng-template>
+      <ng-template pTemplate>
+        <app-usuario-favorito (userAsigned)="userAsignedSelected($event)" [isFirma]="isFirma" *ngIf="componentUsuFav"></app-usuario-favorito>
+      </ng-template>
+    </p-splitter>
+    
+    <ng-template pTemplate="footer">
+      <p-button styleClass="p-button-raised p-button-info" label="Asignar" (click)="update()"
+        [hidden]="showButtonUpdate"></p-button>
+    </ng-template>
+  </p-dialog>
+  <!-- START DIALOG FOR ASIGNAR DOCUMENTO A UN USUARIO - UTILIZADO EN EL REVISO, VB Y FIRMA -->
+
+  <!-- START DIALOG FOR EXPEDIENTES -->
+  <p-dialog [(visible)]="dialogExpedientes" header="ASIGNACIÓN DE EXPEDIENTE" [modal]="true" [draggable]="false"
+    [resizable]="false" [style]="{width: '80vw', heigth: '80vw'}">
+
+    <app-dialog-expedientes (expedienteAsigned)="expedienteSelected($event)"></app-dialog-expedientes>
+
+    <ng-template pTemplate="footer">
+      <p-button styleClass="p-button-raised p-button-info" label="Asignar" (click)="update()"
+        *ngIf="documentOrganization?.id != null" [hidden]="isLoading"></p-button>
+    </ng-template>
+  </p-dialog>
+  <!-- END DIALOG FOR EXPEDIENTES -->
+
+  <!-- START DIALOG FOR SELECTED USER IN PHYSICAL DOCUMENTS -->
+  <p-dialog header="BUSCAR USUARIO" [(visible)]="displayModalUser" [modal]="true" [style]="{width: '60vw'}"
+    [draggable]="false" [resizable]="false" [closeOnEscape]="false">
+
+    <p-table #dt2 dataKey="id" [value]="userModel" [(selection)]="userSelected" styleClass="p-datatable-gridlines"
+      [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" columnResizeMode="expand"
+      [showCurrentPageReport]="true" responsiveLayout="scroll" [paginator]="true" [rows]="5"
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" [globalFilterFields]="[
+                  'username', 'nombre', 'grado.nombre', 'clasificacion.nombre']">
+
+      <ng-template pTemplate="caption">
+        <div class="flex" style="text-align: center;">
+          <input pInputText type="text" class="input-search"
+            (input)="dt2.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+          <i class="pi pi-search icon-search"></i>
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th pResizableColumn style="flex-basis:1%;" class="th-class">ACCION</th>
+          <th pResizableColumn style="flex-basis:6%;" class="th-class">USUARIO</th>
+          <th pResizableColumn style="flex-basis:20%;" class="th-class">NOMBRE</th>
+          <th pResizableColumn style="flex-basis:15%;" class="th-class">GRADO</th>
+          <th pResizableColumn style="flex-basis:15%;" class="th-class">NIVEL DE
+            ACCESO
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-user>
+        <tr>
+          <td style="flex-basis:1%; white-space: collapse" class="tr-class">
+            <p-tableCheckbox [value]="user"></p-tableCheckbox>
+          </td>
+          <td style="flex-basis:6%; white-space: collapse" class="tr-class">
+            <label [for]="user.id">{{ user.username }}</label>
+          </td>
+          <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+            <label [for]="user.id">{{ user.nombre }}</label>
+          </td>
+          <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+            <label [for]="user.id">{{ user.grado ? user.grado.nombre : 'SIN GRADO' }}</label>
+          </td>
+          <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+            <label [for]="user.id">
+              {{ user.clasificacion ? user.clasificacion.nombre : 'SIN CLASIFICACIÓN'
+              }}</label>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5">No Se Encontraron Registros.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <ng-template pTemplate="footer">
+      <p-button *ngIf="userSelected?.length > 0" styleClass="p-button-raised p-button-success" label="Asignar Usuario"
+        (click)="update()" [hidden]="isLoading"></p-button>
+    </ng-template>
+  </p-dialog>
+  <!-- END DIALOG FOR SELECTED USER IN PHYSICAL DOCUMENTS -->
+
+  <!-- START DIALOG FOR ASIGNAR DOCUMENTO A UN USUARIO - UTILIZADO EN LA FIRMA DE DOCUMENTOS MANUSCRITOS -->
+  <p-dialog header="BUSCAR USUARIO QUE VA A FIRMAR" [(visible)]="displayModalCollectSignature" [modal]="true"
+    [style]="{width: '60vw'}" [draggable]="false" [resizable]="false" [closeOnEscape]="false">
+    <div class="p-fluid grid mt-4">
+      <!-- Usuario que firma -->
+      <div class="p-input">
+        <label for="float-input-cargos">Usuario Que Va A Firmar</label><br>
+
+        <p-dropdown id="user" [(ngModel)]="user" [options]="userModel" optionLabel="nombre" appendTo="body"
+          [filter]="true" filterBy="nombre" [showClear]="true" [autoDisplayFirst]="false" [virtualScroll]="true"
+          [itemSize]="20" (onChange)="onUserChange($event)"></p-dropdown><br>
+
+        <small id="cargos-help">Seleccione El Usuario Que Firmara El Documento.</small>
+        <div class="help-text" *ngIf="user == null">(Este Campo Es Obligatorio)</div>
+        <p-divider layout="horizontal"></p-divider>
+      </div>
+      <!-- Usuario que firma -->
+
+      <!-- Cargos del usuario -->
+      <div class="p-input" *ngIf="user">
+        <label for="float-input-cargos">Cargos Del Usuario Que Firma</label><br>
+        <p-dropdown id="float-input-cargos" aria-describedby="cargos-help" [options]="userPositions"
+          [virtualScroll]="true" [itemSize]="20" optionLabel="nombre" [(ngModel)]="userPosition"
+          [autoDisplayFirst]="false"></p-dropdown><br>
+        <small id="cargos-help">Seleccione El Cargo Con El Cual Se Firmara El Documento.</small>
+        <div class="help-text" *ngIf="userPositions == null">(Este Campo Es Obligatorio)</div>
+        <p-divider layout="horizontal"></p-divider>
+      </div>
+      <!-- Cargos del usuario -->
+    </div>
+
+    <ng-template pTemplate="footer">
+      <p-button *ngIf="userPositions?.length > 0" styleClass="p-button-raised p-button-success" label="Recoger"
+        (click)="update()" [hidden]="!showButtonUpdate"></p-button>
+    </ng-template>
+  </p-dialog>
+  <!-- START DIALOG FOR ASIGNAR DOCUMENTO A UN USUARIO - UTILIZADO EN LA FIRMA DE DOCUMENTOS MANUSCRITOS -->
+
+  <!-- START DIALOG FOR CANCEL DOCUMENT -->
+  <p-dialog header="Confirmación" [(visible)]="displayModalCancelDocument" [modal]="true" [closable]="false">
+    <p>¿Está Seguro Que Desea Anular El Documento Con Asunto: {{ documento.asunto }}?</p>
+    <p-footer>
+      <button pButton pRipple type="button" label="Si" class="p-button-raised p-button-success"
+        (click)="confirmCancelDocument()"></button>
+      <button pButton pRipple type="button" label="No" class="p-button-raised p-button-danger"
+        (click)="cancelCancelDocument()"></button>
+    </p-footer>
+  </p-dialog>
+  <!-- END DIALOG FOR CANCEL DOCUMENT -->
+
+  <!-- SPINNER -->
+  <app-spinner *ngIf="spinner"></app-spinner>
+  <!-- SPINNER -->
+
+</div>

@@ -1,0 +1,56 @@
+<div class="container-body">
+  <app-spinner *ngIf="spinner"></app-spinner>
+  <p-confirmDialog [style]="{ width: '30vw' }" [baseZIndex]="10000"
+    rejectButtonStyleClass="p-button-raised p-button-danger" acceptButtonStyleClass="p-button-raised p-button-info"
+    [closeOnEscape]="false" [closable]="false" acceptLabel="Si"></p-confirmDialog>
+  <p-toast></p-toast>
+
+  <p-button (click)="showDialog()" icon="pi pi-external-link" label="{{ headerText }}"></p-button>
+
+  <p-dialog header="HISTORIAL DE VISUALIZACIÓN Y DESCARGA" [(visible)]="visible" [modal]="true"
+    [style]="{ width: '70vw' }" [draggable]="false" [resizable]="true">
+    <div *ngIf="history.length == 0">
+      <h2>No Se Encontraron Registros.</h2>
+    </div>
+    <div *ngIf="history.length > 0">
+
+
+      <!-- START OF TABLE -->
+      <p-table #dt1 dataKey="id" [value]="history" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+        [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand"
+        [showCurrentPageReport]="true" responsiveLayout="scroll"
+        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+        [rowsPerPageOptions]="[10,25,50]">
+
+        <ng-template pTemplate="header">
+          <tr>
+            <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">USUARIO</th>
+            <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">FECHA Y HORA</th>
+            <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">COMENTARIO</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-h>
+          <tr>
+
+            <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+              {{ h.usuario.username?? "SIN USUARIO" }}</td>
+
+            <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+              {{ h.fecha | date: "yyyy-MM-dd hh:mm a" }}</td>
+
+            <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+              {{ h.why?? "SIN COMENTARIO" }}</td>
+
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="5">No Se Encontraron Registros.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+      <!-- END OF TABLE FOR TRAYS -->
+
+    </div>
+  </p-dialog>
+</div>

@@ -1,0 +1,52 @@
+.container-body {
+    background-image: url("../../../assets/img/background-sigde/background-white.jpeg");
+    background-repeat: no-repeat; /* Evita que el fondo se repita */
+  background-size: cover; /* Hace que el fondo cubra toda la página */
+  background-attachment: fixed; /* Mantiene el fondo fijo mientras se hace scroll */
+  height: 100%; /* Asegura que el fondo abarque el 100% de la pantalla */
+  margin: 0;
+  padding: 0;
+}
+
+.icon-search {
+    position: relative;
+    margin-left: -2%;
+    color: rgb(187, 191, 194);
+  }
+  
+  .input-search {
+    width: 30%;
+    border-radius: 20px;
+    padding-left: 20px;
+    height: 40px;
+    font-size: small;
+    border: 1px solid rgb(187, 191, 194);
+  }
+  
+  .th-class {
+    background-color: rgb(215, 218, 221) !important;
+    font-size: small;
+  }
+  
+  .tr-class {
+    background-color: transparent !important;
+    font-size: small;
+  }
+  
+  .table-styles {
+    background-color: red !important;
+  }
+  
+  .help-text {
+    color: red;
+    font-weight: bold;
+    font-style: italic;
+    font-size: small;
+  }
+  
+  .help-text-optional {
+    color: black;
+    font-weight: bold;
+    font-style: italic;
+    font-size: small;
+  }

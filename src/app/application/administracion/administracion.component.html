@@ -1,0 +1,157 @@
+<div class="customer-body">
+  <!-- Contenedor principal -->
+  <main>
+    <!-- Título principal -->
+    <div class="page-title-container">
+      <h1 class="page-title">{{ pageTitle }}</h1>
+    </div>
+
+
+    <div class="filtros">
+      <app-spinner *ngIf="spinner"></app-spinner>
+      <div class="p-input">
+        <label for="float-input-dependencia">Dependencia</label><br>
+          <input id="float-input-dependencia" aria-describedby="dependencia-help"
+            *ngIf="documento.dependenciaDestino" type="text" class="full-width-input" pInputText
+            [(ngModel)]="documento.dependenciaDestino.nombre" [disabled]="formDisabled" readonly [required]="true">
+          <p-button (click)="showTreeDependence()" [hidden]="formDisabled">Seleccionar</p-button><br>
+          <small id="dependencia-help">Seleccione La Dependencia</small>
+        </div>
+      <app-tree-dependence class="container-tree" *ngIf="treeDependence" [showCheckboxes]="showCheckboxes"
+        (dependence)="dependenceSelected($event)" (close)="hiddenTreeDependence()"></app-tree-dependence>
+      <!-- Dependencias -->
+      <mat-form-field *ngIf="documento.dependenciaDestino">
+        <mat-label>Usuario</mat-label>
+        <mat-select [(ngModel)]="filtroUsuario" multiple>
+          <!-- Mostrar spinner mientras se cargan los usuarios -->
+          <mat-option *ngIf="cargandoUsuarios">
+            <div style="display: flex; align-items: center;">
+              <span>Cargando Usuarios...</span>
+            </div>
+          </mat-option>
+          <!-- Mostrar la lista de usuarios una vez cargada -->
+          <mat-option *ngFor="let usuario of usuarios" [value]="usuario.id">{{ usuario.nombre }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Tipo De Radicado</mat-label>
+        <mat-select [(ngModel)]="filtroTipoRadicado" multiple>
+          <mat-option *ngFor="let tipoRadicado of processes" [value]="tipoRadicado.id">{{ tipoRadicado.nombre
+            }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Rango De Fechas</mat-label>
+        <mat-date-range-input [rangePicker]="picker">
+          <input matStartDate placeholder="Fecha de inicio" [(ngModel)]="fechaInicio">
+          <input matEndDate placeholder="Fecha de fin" [(ngModel)]="fechaFin">
+        </mat-date-range-input>
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-date-range-picker #picker></mat-date-range-picker>
+      </mat-form-field>
+    </div>
+    <p-toast></p-toast>
+    <div class="botones">
+        <button pButton pRipple type="button" class="p-button-raised p-button-success me-2" mat-raised-button color="primary" (click)="aplicarFiltros()">Aplicar Filtros</button>
+        <button pButton pRipple type="button" class="p-button-raised p-button-danger me-2" mat-raised-button color="primary" (click)="limpiarFiltros()">Limpiar Filtros</button>
+        <button pButton pRipple type="button" class="p-button-raised p-button-info" *ngIf="this.usuarios?.length > 0" color="primary" (click)="exportarExcelGeneral()">Descargar Excel General</button>
+      </div>
+
+    <!-- Gráficos -->
+    <section class="charts-container">
+      <!-- Gráfico 1: Documentos generados por TRD -->
+      <article class="chart">
+        <h3>Documentos En Bandejas De Entrada</h3>
+        <div *ngIf="chartData">
+          <p-chart type="bar" [data]="chartData" [options]="chartOptions"></p-chart>
+        </div>
+        <div *ngIf="!chartData">
+          <p>Cargando Datos De Documentos En Bandejas De Entrada...</p>
+        </div>
+        <button pButton pRipple type="button" label="Descargar Excel" class="p-button-raised btn-bottom-right"
+          icon="pi pi-file-excel" (click)="exportarExcel(chartData, 'Documentos_bandeja_entrada', 'Entrada')"></button>
+      </article>
+
+      <!-- Gráfico 2: Documentos bandeja enviados -->
+      <article class="chart">
+        <h3>Documentos En Bandejas De Enviados</h3>
+        <div *ngIf="chartDataEnviados">
+          <p-chart type="bar" [data]="chartDataEnviados" [options]="chartOptionsEnviados"></p-chart>
+        </div>
+        <div *ngIf="!chartDataEnviados">
+          <p>Cargando Datos De Documentos En Bandejas De Enviados...</p>
+        </div>
+        <button pButton pRipple type="button" label="Descargar Excel" class="p-button-raised btn-bottom-right"
+          icon="pi pi-file-excel"
+          (click)="exportarExcel(chartDataEnviados, 'Documentos_bandeja_enviados', 'Enviados')"></button>
+      </article>
+
+      <!-- Gráfico 3: Documentos bandeja tramite -->
+      <article class="chart">
+        <h3>Documentos En Bandejas De Tramite</h3>
+        <div *ngIf="chartDataTramite">
+          <p-chart type="bar" [data]="chartDataTramite" [options]="chartOptionsTramite"></p-chart>
+        </div>
+        <div *ngIf="!chartDataTramite">
+          <p>Cargando Datos De Documentos En Bandejas De Tramite...</p>
+        </div>
+        <button pButton pRipple type="button" label="Descargar Excel" class="p-button-raised btn-bottom-right"
+          icon="pi pi-file-excel"
+          (click)="exportarExcel(chartDataTramite, 'Documentos_bandeja_tramite', 'Tramite')"></button>
+      </article>
+
+
+      <!-- Gráfico 4: Documentos bandeja consulta -->
+      <!-- <article class="chart">
+        <h3>Documentos En Bandejas De Consulta</h3>
+        <div *ngIf="chartDataConsulta">
+          <p-chart type="bar" [data]="chartDataConsulta" [options]="chartOptionsConsulta"></p-chart>
+        </div>
+        <div *ngIf="!chartDataConsulta">
+          <p>Cargando Datos De Documentos En Bandejas De Consulta...</p>
+        </div>
+        <button pButton pRipple type="button" label="Descargar Excel" class="p-button-raised btn-bottom-right"
+          icon="pi pi-file-excel"
+          (click)="exportarExcel(chartDataConsulta, 'Documentos_bandeja_consulta', 'Consulta')"></button>
+      </article> -->
+
+      <article class="chart">
+        <button *ngIf="!mostrarUsuariosActivos" pButton pRipple type="button" label="Mostrar Gráfico Usuarios Activos"
+          class="p-button-raised" (click)="mostrarGraficoUsuariosActivos('A')"></button>
+        <div>
+          <h3>Usuarios Activos</h3>
+          <div *ngIf="usuariosActivosData">
+            <p-chart type="bar" [data]="usuariosActivosData" [options]="usuariosActivosOptions"></p-chart>
+          </div>
+          <div *ngIf="!usuariosActivosData">
+            <p>Cargando datos de usuarios activos...</p>
+          </div>
+          <button pButton pRipple type="button" label="Descargar Excel" class="p-button-raised btn-bottom-right"
+            icon="pi pi-file-excel" (click)="exportarExcelConHojas(usuariosActivosData, 'usuarios_activos', true)"></button>
+        </div>
+      </article>
+
+      <!-- Gráfico 4: Usuarios Inactivos -->
+      <article class="chart">
+        <button *ngIf="!mostrarUsuariosInactivos" pButton pRipple type="button"
+          label="Mostrar Gráfico Usuarios Inactivos" class="p-button-raised"
+          (click)="mostrarGraficoUsuariosActivos('I')"></button>
+        <div>
+          <h3>Usuarios Inactivos</h3>
+          <div *ngIf="usuariosInactivosData">
+            <p-chart type="bar" [data]="usuariosInactivosData" [options]="usuariosInactivosOptions"></p-chart>
+          </div>
+          <div *ngIf="!usuariosInactivosData">
+            <p>Cargando datos de usuarios inactivos...</p>
+          </div>
+          <button pButton pRipple type="button" label="Descargar Excel" class="p-button-raised btn-bottom-right"
+            icon="pi pi-file-excel"
+            (click)="exportarExcelConHojas(usuariosInactivosData, 'Usuarios_inactivos', false)"></button>
+        </div>
+      </article>
+
+    </section>
+  </main>
+</div>

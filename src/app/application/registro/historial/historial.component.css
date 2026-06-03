@@ -1,0 +1,21 @@
+.container-body {
+  width: 27vw !important;
+  overflow: hidden;
+}
+
+.estado {
+  margin-bottom: 20px;
+}
+
+.fecha {
+  font-size: 14px;
+  color: gray;
+}
+
+.detalles {
+  margin-top: 10px;
+}
+
+.detalles span {
+  font-weight: bold;
+}

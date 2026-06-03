@@ -1,0 +1,243 @@
+<div class="container-body">
+    <div class="container-fluid" id="masterdiv">
+        <app-spinner *ngIf="spinner"></app-spinner>
+        <p-toast></p-toast>
+        <div class="row cus-root-container">
+            <div class="col-xs-12 p-10">
+                <div class="pt-4 pb-3" style="text-align: center;">
+                    <p style="font-weight: bold; font-size: xx-large;">{{ pageTitle }}</p>
+                    <p>
+                        Las oficinas de
+                        gestión documental o quien haga sus veces, deben establecer en el Programa
+                        de Gestión Documental – PGD, los criterios para la organización de los
+                        documentos de archivo y de los archivos a partir de los procesos técnicos de
+                        clasificación, ordenación y descripción, teniendo en cuenta los principios de
+                        procedencia y orden original, el ciclo vital de los documentos y la normatividad
+                        archivística.
+                    </p>
+                </div>
+
+                <div *ngIf="userSessionRole == 'Ventanilla' || userSessionRole == 'Administrador' || userSessionRole == 'Administrador Archivo'">
+                    <button pButton pRipple type="button" label="Crear Nuevo" class="p-button-raised"
+                        icon="pi pi-plus-circle" (click)="newDocumentaryOrganization()"></button>
+                </div>
+
+                <div class="table-responsive">
+                    <p-table #dt1 dataKey="id" [value]="documentOrganizationModel" styleClass="p-datatable-gridlines"
+                        [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10"
+                        columnResizeMode="expand" [sortField]="'serieName'" [showCurrentPageReport]="true"
+                        responsiveLayout="scroll"
+                        currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+                        [rowsPerPageOptions]="[10,25,50]"
+                        [globalFilterFields]="['serieName','nombre','descripcion','tipoExpName','claExpName']">
+
+                        <ng-template pTemplate="caption">
+                            <div class="flex" style="text-align: center;">
+                                <input pInputText type="text" class="input-search"
+                                    (input)="dt1.filterGlobal($any($event.target).value, 'contains')"
+                                    placeholder="Buscar...">
+                                <i class="pi pi-search icon-search"></i>
+                            </div>
+                        </ng-template>
+
+                        <ng-template pTemplate="paginatorleft">
+                            <p-button icon="pi pi-refresh" (onClick)="loadData()"></p-button>
+                        </ng-template>
+
+                        <ng-template pTemplate="header">
+                            <tr>
+                                <th pResizableColumn style="flex-basis:12%;" class="th-class">FECHA</th>
+                                <th pResizableColumn style="flex-basis:12%;" class="th-class">TRD</th>
+                                <th pResizableColumn style="flex-basis:25%;" class="th-class">NOMBRE</th>
+                                <th pResizableColumn style="flex-basis:25%;" class="th-class">DESCRIPCIÓN</th>
+                                <th pResizableColumn style="flex-basis:12%;" class="th-class">TIPO</th>
+                                <th pResizableColumn style="flex-basis:12%;" class="th-class">CLASIFICACIÓN</th>
+                                <th pResizableColumn style="flex-basis:5%;" class="th-class">ACCIÓN</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="body" let-docOrg>
+                            <tr>
+                                <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                                    {{ docOrg.cuando | date: 'yyyy-MM-dd hh:mm a' }} </td>
+                                <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                                    {{ docOrg.serieName }} </td>
+                                <td style="flex-basis:25%; white-space: collapse" class="tr-class">
+                                    {{ docOrg.nombre }} </td>
+                                <td style="flex-basis:25%; white-space: collapse" class="tr-class">
+                                    {{ docOrg.descripcion }} </td>
+                                <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                                    {{ docOrg.tipoExpName }} </td>
+                                <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                                    {{ docOrg.claExpName }} </td>
+                                <td style="flex-basis:5%; text-align: center; white-space: collapse" class="tr-class">
+                                    <div class="pe-2">
+                                        <button pButton pRipple type="button" class="p-button-raised p-button-success"
+                                            icon="pi pi-eye" (click)="viewDocOrg(docOrg.id)"></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template pTemplate="emptymessage">
+                            <tr>
+                                <td colspan="5">No Se Encontraron Registros.</td>
+                            </tr>
+                        </ng-template>
+                    </p-table>
+                </div>
+                <!-- END TABLE FOR EXPEDIENTES SERIE -->
+            </div>
+        </div>
+    </div>
+
+    <!-- START DIALOG FOR CREATE DOCUMENT ORGANIZATION -->
+    <p-dialog id="modalOrgDoc" header="{{modalTittle}}" [(visible)]="displayModalOrgDoc" [modal]="true"
+        [style]="{width: '60vw'}" [draggable]="false" [resizable]="true" [closeOnEscape]="false" [closable]="false">
+
+        <div class="p-fluid grid mt-4">
+            <!-- Tipo organizacion -->
+            <div class="p-input">
+                <span class="p-float-label">
+                    <p-dropdown id="tipo" [(ngModel)]="documentOrganization.tipoOrganizacionDocumental"
+                        [options]="docOrgTypeModel" optionLabel="nombre" appendTo="body" [filter]="true"
+                        [virtualScroll]="true" [itemSize]="20" 
+                        filterBy="nombre" [showClear]="true" [autoDisplayFirst]="false"></p-dropdown>
+                    <label for="tipo">Tipo Expediente</label>
+                </span>
+            </div>
+            <div class="help-text" *ngIf="documentOrganization.tipoOrganizacionDocumental == null">
+                (Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+            <!-- Tipo organizacion -->
+
+            <!-- Clasificacion organizacion -->
+            <div class="p-input mt-4 pt-3">
+                <span class="p-float-label">
+                    <p-dropdown id="tipoSerie" [(ngModel)]="classificationSelected"
+                        (onChange)="onCLassificationChange($event)" [options]="docOrgClassificationModel"
+                        [virtualScroll]="true" [itemSize]="20" 
+                        optionLabel="nombre" appendTo="body" [filter]="true" filterBy="nombre" [showClear]="true"
+                        [autoDisplayFirst]="false" appendTo="body"></p-dropdown>
+                    <label for="tipoSerie">Tipo De Serie</label>
+                </span>
+            </div>
+            <div class="help-text" *ngIf="classificationSelected == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"
+                *ngIf="classificationSelected == null || classificationSelected != null"></p-divider>
+            <!-- Clasificacion organizacion -->
+
+            <!-- Serie principal -->
+            <div class="p-input mt-4 pt-3" *ngIf="classificationSelected">
+                <span class="p-float-label">
+                    <p-dropdown id="serie" [(ngModel)]="trdSerieSelected" [options]="trdClaModel" optionLabel="nombre"
+                        [virtualScroll]="true" [itemSize]="20" 
+                        appendTo="body" [filter]="true" filterBy="nombre" [showClear]="true" [autoDisplayFirst]="false"
+                        (onChange)="onSerieChange($event)" appendTo="body"></p-dropdown>
+                    <label for="serie">Serie De La Organización Documental</label>
+                </span>
+            </div>
+            <div class="help-text" *ngIf="trdSerieSelected == null && classificationSelected">(Este Campo Es
+                Obligatorio)</div>
+            <p-divider layout="horizontal"
+                *ngIf="trdSerieSelected == null && classificationSelected || trdSerieSelected != null"></p-divider>
+            <!-- Serie principal -->
+
+            <!-- Tipologia de la serie -->
+            <div class="p-input mt-4 pt-3" *ngIf="trdSerieSelected != null">
+                <span class="p-float-label">
+                    <textarea id="float-input" [autoResize]="true" [style]="{ width: '100%' }" rows="4" pInputTextarea
+                    [(ngModel)]="trdSerieSelected.tipologia" disabled="true"></textarea>
+                    <label for="float-input">Tipologia</label>
+                </span>
+            </div>
+            <p-divider layout="horizontal" *ngIf="trdSerieSelected != null"></p-divider>
+            <!-- Tipologia de la serie -->
+
+            <!-- Concepto de la serie -->
+            <div class="p-input mt-4 pt-3" *ngIf="trdSerieSelected != null">
+                <span class="p-float-label">
+                    <textarea id="float-input" [autoResize]="true" [style]="{ width: '100%' }" rows="4" pInputTextarea
+                    [(ngModel)]="trdSerieSelected.concepto" disabled="true"></textarea>
+                    <label for="float-input">Concepto</label>
+                </span>
+            </div>
+            <p-divider layout="horizontal" *ngIf="trdSerieSelected != null"></p-divider>
+            
+
+            <!-- Descripcion -->
+            <div class="p-input mt-4 pt-3">
+                <span class="p-float-label">
+                    <input type="text" id="name" [(ngModel)]="documentOrganization.descripcion" pInputText
+                        autocomplete="off" [required]="true" maxlength="2000" style="text-transform: uppercase;">
+                    <label for="name">Descripcion Del Expediente</label>
+                </span>
+            </div>
+            <div class="help-text" *ngIf="documentOrganization.descripcion == null">(Este Campo Es
+                Obligatorio)</div>
+            <p-divider layout="horizontal"
+                *ngIf="documentOrganization.descripcion == null || documentOrganization.descripcion != null"></p-divider>
+            <!-- Descripcion -->
+
+        </div>
+
+        <ng-template pTemplate="footer">
+            <p-button icon="pi pi-check" [disabled]="isLoading" (click)="onSubmit()" label="Guardar"
+                styleClass="p-button-outlined p-button-success"></p-button>
+
+            <p-button icon="pi pi-times" (click)="displayModalOrgDoc = false" label="Cancelar"
+                styleClass="p-button-outlined p-button-danger"></p-button>
+        </ng-template>
+    </p-dialog>
+    <!-- END DIALOG FOR CREATE AND EDIT TRD -->
+
+    <!-- START DIALOG FOR VIEW DOCUMENTS IN ORGANIZATION -->
+    <p-dialog id="modalOrgDoc" header="{{modalTittle}}" [(visible)]="displayModalDocsExp" [modal]="true"
+        [style]="{width: '60vw'}" [draggable]="false" [resizable]="true" [closeOnEscape]="false">
+
+        <p-table #dt2 dataKey="id" [value]="docsExpedienteModel" styleClass="p-datatable-gridlines"
+            [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" columnResizeMode="expand"
+            [showCurrentPageReport]="true" responsiveLayout="scroll" [paginator]="true" [rows]="5"
+            currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" [globalFilterFields]="[
+            'username', 'nombre', 'grado.nombre', 'clasificacion.nombre']">
+
+            <ng-template pTemplate="caption">
+                <div class="flex" style="text-align: center;">
+                    <input pInputText type="text" class="input-search"
+                        (input)="dt2.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+                    <i class="pi pi-search icon-search"></i>
+                </div>
+            </ng-template>
+
+            <ng-template pTemplate="header">
+                <tr>
+                    <th pResizableColumn style="flex-basis:13%;" class="th-class">FECHA</th>
+                    <th pResizableColumn style="flex-basis:25%;" class="th-class">ASUNTO</th>
+                    <th pResizableColumn style="flex-basis:15%;" class="th-class">RADICADO</th>
+                    <th pResizableColumn style="flex-basis:15%;" class="th-class">ASIGNADO</th>
+                    <th pResizableColumn style="flex-basis:10%;" class="th-class">ESTADO</th>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-docsExp>
+                <tr>
+                    <td style="flex-basis:13%; white-space: collapse" class="tr-class">
+                        {{ docsExp.cuandoDoc | date: 'yyyy-MM-dd hh:mm a' }} </td>
+                    <td style="flex-basis:25%; white-space: collapse" class="tr-class">
+                        <a class="asunto-style" (click)="searchInstanceProcess(docsExp.idProIns)">
+                            <b> {{ docsExp.asuntoDoc }} </b></a>
+                    </td>
+                    <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+                        {{ docsExp.radicadoDoc }} </td>
+                    <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+                        {{ docsExp.usuAsigNom }} </td>
+                    <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                        {{ docsExp.proEstNom }} </td>
+                </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+                <tr>
+                    <td colspan="5">No Se Encontraron Registros.</td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </p-dialog>
+    <!-- END DIALOG FOR VIEW DOCUMENTS IN ORGANIZATION -->
+</div>

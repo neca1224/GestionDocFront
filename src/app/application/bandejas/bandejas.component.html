@@ -1,0 +1,147 @@
+<div class="container-body">
+  <div class="container-fluid" id="masterdiv">
+    <app-spinner *ngIf="spinner"></app-spinner>
+    <p-toast></p-toast>
+    <div class="row cus-root-container">
+      <div class="custom-container">
+        <div class="pt-4 pb-3" style="text-align: center;">
+          <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+        </div>
+
+        <!-- START TRAY OPTIONS -->
+        <div>
+          <p-selectButton class="custom-selectButton" [options]="trayOptions" [(ngModel)]="selectedOption"
+            (onChange)="onOptionChange($event)" optionLabel="name" optionValue="value"></p-selectButton>
+        </div>
+        <!-- END TRAY OPTIONS -->
+
+        <!-- START OF TABLE FOR TRAYS -->
+        <div class="table-responsive">
+          <p-table #dt1 dataKey="id" [value]="bandejaList" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+            [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand"
+            [sortField]="'cuando'" [sortOrder]="-1" [showCurrentPageReport]="true" responsiveLayout="scroll"
+            currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+            [rowsPerPageOptions]="[10,25,50]" [globalFilterFields]="[
+                            'cuando', 'asunto', 'radicado',
+                            'usuarioNom', 'procesoEstadoNombre', 'procesoNom']">
+
+            <ng-template pTemplate="caption">
+              <div class="flex" style="text-align: center;">
+                <input pInputText type="text" class="input-search"
+                  (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+                <i class="pi pi-search icon-search"></i>
+              </div>
+            </ng-template>
+
+            <ng-template pTemplate="paginatorleft">
+              <p-button icon="pi pi-refresh" (onClick)="onOptionChange(selectedOption)"></p-button>
+            </ng-template>
+
+            <ng-template pTemplate="header">
+              <tr>
+                <th pResizableColumn style="flex-basis:7%;" class="th-class">FECHA DE CREACIÓN</th>
+                <th pResizableColumn style="flex-basis:22%;" class="th-class">ASUNTO</th>
+                <th pResizableColumn style="flex-basis:10%;" class="th-class">RADICADO</th>
+                <th pResizableColumn style="flex-basis:12%;" class="th-class">UNIDAD DE ORIGEN</th>
+                <th pResizableColumn style="flex-basis:12%;" class="th-class" *ngIf="selectedOption == 3">
+                  ASIGNADO</th>
+                <th pResizableColumn style="flex-basis:12%;" class="th-class">PROCESO</th>
+                <th pResizableColumn style="flex-basis:8%;" class="th-class">ESTADO</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-process>
+              <tr>
+                <td style="flex-basis:7%; white-space: collapse" class="tr-class">
+                  {{ process.cuando | date: 'yyyy-MM-dd hh:mm a' }}
+                </td>
+                <td style="flex-basis:22%; white-space: collapse;" class="tr-class">
+                  <a class="asunto-style"  (click)="selectedOption!=3?searchInstanceProcess(process.id):undefined">
+                    <b> {{ process.docAsunto }} </b></a>
+                </td>
+                <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                  {{ process.docRadicado ? process.docRadicado: 'SIN RADICADO' }}</td>
+                <td style="flex-basis:12%; white-space: collapse" class="tr-class"> {{
+                  process.depOrigen ?? "SIN UNIDAD DE ORIGEN" }}</td>
+                <td style="flex-basis:12%; white-space: collapse" class="tr-class" *ngIf="selectedOption == 3">
+                  {{ process.usuarioNom }}
+                </td>
+                <td style="flex-basis:12%; white-space: collapse" class="tr-class">{{
+                  process.procesoNom }}</td>
+                <td style="flex-basis:8%; white-space: collapse" class="tr-class">{{
+                  process.procesoEstadoNombre }}</td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="5">No se encontraron registros.</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <!-- END OF TABLE FOR TRAYS -->
+      </div>
+    </div>
+  </div>
+
+  <p-dialog header="{{modalTittle}}" [(visible)]="displayModalUpdatePassword" [style]="{width: '40vw'}" [modal]="true"
+    [draggable]="false" [resizable]="false" [closeOnEscape]="false" [closable]="false">
+
+    <div class="p-fluid grid mt-4">
+      <!-- Contraseña actual -->
+      <div class="p-input mt-3 pt-1">
+        <span class="p-float-label">
+          <p-password id="oldPassword" [(ngModel)]="passwordInfo.oldPassword" [toggleMask]="true" autocomplete="off"
+            [feedback]="false" [required]="true">
+          </p-password>
+          <label for="oldPassword">Contraseña actual</label>
+        </span>
+      </div>
+      <div class="help-text" *ngIf="passwordInfo.oldPassword == null">(Este campo es obligatorio)</div>
+      <p-divider layout="horizontal"></p-divider>
+
+      <!-- Contraseña nueva -->
+      <div class="p-input mt-4 pt-3">
+        <span class="p-float-label">
+          <p-password id="newPassword" [(ngModel)]="passwordInfo.newPassword" [toggleMask]="true" autocomplete="off"
+            [feedback]="false" [required]="true" (ngModelChange)="validatePassword('newPassword')"
+            weakLabel="Demasiado simple" mediumLabel="Complejidad media" strongLabel="Contraseña compleja">
+            <ng-template #header>
+              <div class="font-semibold text-xm mb-4">Elige una contraseña</div>
+            </ng-template>
+            <ng-template #footer>
+              <br>
+              <ul class="pl-2 ml-2 my-0 leading-normal">
+                <li>Al menos una minúscula</li>
+                <li>Al menos una mayúscula</li>
+                <li>Al menos un número</li>
+                <li>Al menos un carácter especial</li>
+                <li>Minimo 8 caracteres</li>
+              </ul>
+            </ng-template>
+          </p-password>
+          <label for="newPassword">Contraseña nueva</label>
+        </span>
+      </div>
+      <div class="help-text" *ngIf="passwordInfo.newPassword == null">(Este campo es obligatorio)</div>
+      <div class="help-text" *ngIf="passwordErrors.newPassword">{{ passwordErrors.newPassword }}</div>
+      <p-divider layout="horizontal"></p-divider>
+
+      <!-- Confirmar contraseña nueva -->
+      <div class="p-input mt-4 pt-3">
+        <span class="p-float-label">
+          <p-password id="confirmNewPassword" [(ngModel)]="passwordInfo.confirmNewPassword" [toggleMask]="true"
+            autocomplete="off" [feedback]="false" [required]="true"
+            (ngModelChange)="validatePassword('confirmNewPassword')">
+          </p-password>
+          <label for="confirmNewPassword">Confirmar contraseña nueva</label>
+        </span>
+      </div>
+      <div class="help-text" *ngIf="passwordInfo.confirmNewPassword == null">(Este campo es obligatorio)</div>
+      <div class="help-text" *ngIf="passwordErrors.confirmNewPassword">{{ passwordErrors.confirmNewPassword }}</div>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <p-button (click)="onSubmit()" label="Continuar" class="p-button-raised p-button-info"></p-button>
+    </ng-template>
+  </p-dialog>
+</div>

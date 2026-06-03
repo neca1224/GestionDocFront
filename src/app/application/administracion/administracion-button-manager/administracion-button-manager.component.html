@@ -1,0 +1,140 @@
+<app-spinner *ngIf="spinner"></app-spinner>
+<div class="container-body">
+
+  <div class="container-fluid" id="masterdiv">
+    <div class="row cus-root-container">
+      <div class="customer-container">
+
+        <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+          rejectButtonStyleClass="p-button-raised p-button-danger"
+          acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+          acceptLabel="Si"></p-confirmDialog>
+        <p-toast></p-toast>
+
+        <div class="pt-4 pb-3" style="text-align: center;">
+          <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+        </div>
+
+        <div>
+          <button pButton pRipple type="button" label="Crear Nuevo" class="p-button-raised" icon="pi pi-plus-circle"
+            (click)="create()"></button>
+        </div>
+
+        <p-table #dt1 dataKey="id" [value]="buttonManagers" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+          [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand"
+          [showCurrentPageReport]="true" responsiveLayout="scroll" [loading]="spinner"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+          [rowsPerPageOptions]="[10,25,50]"
+          [globalFilterFields]="['proceso', 'estado', 'boton', 'cuando']">
+
+          <ng-template pTemplate="caption">
+            <div class="flex" style="text-align: center;">
+              <input pInputText type="text" class="input-search"
+                (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+              <i class="pi pi-search icon-search"></i>
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate="paginatorleft">
+            <p-button icon="pi pi-refresh" (onClick)="loadData()"></p-button>
+          </ng-template>
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th pResizableColumn style="flex-basis:30%;" class="th-class">PROCESO</th>
+              <th pResizableColumn style="flex-basis:30%;" class="th-class">ESTADO</th>
+              <th pResizableColumn style="flex-basis:15%;" class="th-class">BOTÓN</th>
+              <th pResizableColumn style="flex-basis:15%;" class="th-class">FECHA DE CREACIÓN</th>
+              <th pResizableColumn style="flex-basis:10%;" class="th-class">ACCIÓN</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-buttonManager>
+            <tr>
+              <td style="flex-basis:30%; white-space: collapse" class="tr-class"> {{ buttonManager.proceso
+                ? buttonManager.proceso : '' }} </td>
+              <td style="flex-basis:30%; white-space: collapse" class="tr-class"> {{ buttonManager.estado ?
+                buttonManager.estado : '' }} </td>
+              <td style="flex-basis:15%; white-space: collapse" class="tr-class"> {{ buttonManager.boton ?
+                buttonManager.boton : '' }} </td>
+              <td style="flex-basis:15%; white-space: collapse" class="tr-class"> {{ buttonManager.cuando |
+                date:'yyyy-MM-ddhh:mm a' }} </td>
+              <td style="flex-basis:10%; text-align: center; white-space: collapse" class="tr-class">
+                <div class="pe-2">
+                  <button pButton pRipple type="button" class="p-button-raised p-button-success" icon="pi pi-pencil"
+                    (click)="view(buttonManager)"></button>
+                  <button pButton pRipple type="button" class="p-button-raised p-button-danger" icon="pi pi-trash"
+                    (click)="delete(buttonManager)" style="margin-left: 8px; margin-top: 8px;"></button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p-dialog header="{{textDialog}}" [(visible)]="showDialog" [modal]="true" [style]="{width: '60vw'}" [maximizable]="true"
+  [draggable]="false" [resizable]="true">
+  <!-- Proceso -->
+  <div class="p-input">
+    <label for="float-input-proceso">Proceso</label><br>
+    <p-dropdown id="float-input-proceso" aria-describedby="proceso-help" [style]="{'width':'100%'}"
+      [options]="processes" [(ngModel)]="process.id" optionLabel="nombre"
+      [readonly]="showInputDialog" (ngModelChange)="onInputChange($event)"
+      [autoDisplayFirst]="autoDisplayFirst" [virtualScroll]="true" [itemSize]="20" 
+      optionValue="id" appendTo="body"></p-dropdown><br>
+    <small id="proceso-help">Establecer El Proceso Que Se Le Asignara Al Botón.</small>
+  </div>
+  <div class="help-text" *ngIf="process.id == null">(Este Campo Es Obligatorio)</div>
+  <p-divider layout="horizontal"></p-divider>
+  <!-- Proceso -->
+
+  <!-- Proceso Estado -->
+  <div class="p-input">
+    <label for="float-input-estado">Estado</label><br>
+    <p-dropdown id="float-input-estado" aria-describedby="estado-help" [style]="{'width':'100%'}"
+      [options]="processStates" [(ngModel)]="buttonManagerView.procesoEstadoId" optionLabel="nombre"
+      [readonly]="showInputDialog" [autoDisplayFirst]="autoDisplayFirst" [virtualScroll]="true" [itemSize]="20" 
+      optionValue="id" appendTo="body" ></p-dropdown><br>
+    <small id="estado-help">Establecer El Estado Que Se Le Asignara Al Botón.</small>
+  </div>
+  <div class="help-text" *ngIf="buttonManagerView.procesoEstadoId == null">(Este Campo Es Obligatorio)</div>
+  <p-divider layout="horizontal"></p-divider>
+  <!-- Proceso Estado -->
+
+  <!-- Boton -->
+  <div class="p-input">
+    <label for="float-input-boton">Botón</label><br>
+    <p-dropdown id="float-input-boton" aria-describedby="boton-help" [style]="{'width':'100%'}" [options]="buttons"
+      [(ngModel)]="buttonManagerView.id" optionLabel="text" [readonly]="showInputDialog" [virtualScroll]="true" [itemSize]="20" 
+      optionValue="id" [autoDisplayFirst]="autoDisplayFirst" appendTo="body"></p-dropdown><br>
+    <small id="boton-help">Establecer El Botón Del Flujo De Trabajo</small>
+  </div>
+  <div class="help-text" *ngIf="buttonManagerView.id == null">(Este Campo Es Obligatorio)</div>
+  <p-divider layout="horizontal"></p-divider>
+  <!-- Boton -->
+
+  <!-- Cuando -->
+  <div class="p-input" *ngIf="showInputDialog">
+    <label for="float-input-cuando">Fecha De Creación</label><br>
+    <p-calendar id="float-input-cuando" aria-describedby="cuando-help" [style]="{'width':'100%'}"
+      [(ngModel)]="buttonManagerView.cuando"></p-calendar><br>
+    <small id="cuando-help">Fecha De Creación Del Botón.</small>
+    <p-divider layout="horizontal"></p-divider>
+  </div>
+  <!-- Cuando -->
+
+  <ng-template pTemplate="footer">
+    <p-button icon="pi pi-save" *ngIf="!showInputDialog" (click)="save()" label="Guardar"
+      styleClass="p-button-outlined p-button-success"></p-button>
+    <p-button icon="pi pi-times" (click)="showDialog=false" label="Cancelar"
+      styleClass="p-button-outlined p-button-danger"></p-button>
+  </ng-template>
+</p-dialog>

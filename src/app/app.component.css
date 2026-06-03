@@ -1,0 +1,35 @@
+.app-container {
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  height: 100%; /* Altura total de la ventana */
+}
+
+.sidebar-qr.active{
+  display: none;
+  flex: 15%
+}
+
+.app-container > .sidebar-qr {
+  z-index: 1000; /* Z-index alto para asegurarse de que esté por encima de otros elementos */
+}
+
+/* Por defecto, muestra megamenu y oculta sidebar */
+.sidebar {
+  display: none;
+}
+
+/* En responsive (ej: pantallas < 768px), muestra sidebar y oculta megamenu */
+@media (max-width: 900px) {
+  .sidebar {
+    display: flex;
+  }
+
+  .megamenu {
+    display: none;
+  }
+}
+
+.app-container > .main-content {
+  flex: 85%; /* El contenido principal toma el espacio restante */
+}

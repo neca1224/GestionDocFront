@@ -1,0 +1,344 @@
+<div class="container-body">
+  <div class="container-fluid" id="masterdiv">
+    <app-spinner *ngIf="spinner"></app-spinner>
+    <div class="row cus-root-container">
+      <div class="custom-container">
+
+        <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+          rejectButtonStyleClass="p-button-raised p-button-danger"
+          acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+          acceptLabel="Si"></p-confirmDialog>
+        <p-toast></p-toast>
+
+        <div class="pt-4 pb-3" style="text-align: center;">
+          <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+        </div>
+
+        <div *ngIf="userSessionRole == 'Administrador'">
+          <button pButton pRipple type="button" label="Crear Nuevo" class="p-button-raised" icon="pi pi-plus-circle"
+            (click)="newUser()"></button>
+        </div>
+
+        <!-- START OF TABLE FOR USERS -->
+        <p-table #dt1 dataKey="id" [value]="userModelTable" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+          [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand"
+          [showCurrentPageReport]="true" responsiveLayout="scroll"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+          [rowsPerPageOptions]="[10,25,50]" [globalFilterFields]="[
+                        'username', 'documento', 'nombre', 'grado',
+                        'rol','sigla','dependencia',
+                        'clasificacion']">
+
+          <ng-template pTemplate="caption">
+            <div class="flex" style="text-align: center;">
+              <input pInputText type="text" class="input-search"
+                (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+              <i class="pi pi-search icon-search"></i>
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate="paginatorleft">
+            <p-button icon="pi pi-refresh" (onClick)="loadData()"></p-button>
+          </ng-template>
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="th-class" style="min-width: 7%;">USUARIO</th>
+              <th class="th-class" style="min-width: 7%;">DOCUMENTO IDENTIDAD</th>
+              <th class="th-class" style="min-width: 10%;">NOMBRE</th>
+              <th class="th-class" style="min-width: 10%;">GRADO</th>
+              <th class="th-class" style="min-width: 7%;">ROL</th>
+              <th class="th-class" style="min-width: 10%;">DEPENDENCIA</th>
+              <th class="th-class" style="min-width: 10%;">NIVEL DE ACCESO</th>
+              <th class="th-class" style="min-width: 10%;">ESTADO</th>
+              <th class="th-class" style="min-width: 10%;">ACCIÓN</th>
+            </tr>
+            <tr>
+              <th class="th-class" style="min-width: 7%;">
+                <p-columnFilter type="text" field="username"></p-columnFilter>
+              </th>
+              <th class="th-class" style="min-width: 7%;">
+                <p-columnFilter type="text" field="documento"></p-columnFilter>
+              </th>
+              <th class="th-class" style="min-width: 10%;">
+                <p-columnFilter type="text" field="nombre"></p-columnFilter>
+              </th>
+              <th class="th-class" style="min-width: 10%;">
+                <p-columnFilter type="text" field="grado"></p-columnFilter>
+              </th>
+              <th class="th-class" style="min-width: 7%;">
+                <p-columnFilter type="text" field="rol"></p-columnFilter>
+              </th>
+              <th class="th-class" style="min-width: 10%;">
+                <p-columnFilter type="text" field="dependencia"></p-columnFilter>
+              </th>
+              <th class="th-class" style="min-width: 10%;">
+                <p-columnFilter type="text" field="clasificacion"></p-columnFilter>
+              </th>
+              <th class="th-class" style="min-width: 10%;">
+                <p-columnFilter type="text" field="estado"></p-columnFilter>
+              </th>
+              <th class="th-class" style="min-width: 10%;"></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-userTable>
+            <tr>
+              <td style="min-width: 7%; white-space: collapse" class="tr-class"> {{ userTable.username }} </td>
+              <td style="min-width: 7%; white-space: collapse" class="tr-class"> {{ userTable.documento }}
+              </td>
+              <td style="min-width: 10%; white-space: collapse" class="tr-class"> {{ userTable.nombre }} </td>
+              <td style="min-width: 10%; white-space: collapse" class="tr-class"> {{ userTable.grado ?
+                userTable.grado : 'SIN GRADO' }}
+              </td>
+              <td style="min-width: 7%; white-space: collapse" class="tr-class">
+                {{ userTable.rol ? userTable.rol: 'SIN ROL' }}
+              </td>
+              <td style="min-width: 10%; white-space: collapse" class="tr-class">
+                {{ userTable.dependencia ? userTable.dependencia : 'SIN DEPENDENCIA' }} </td>
+              <td style="min-width: 10%; white-space: collapse" class="tr-class">
+                {{ userTable.clasificacion ? userTable.clasificacion : 'SIN CLASIFICACIÓN' }} </td>
+              <td style="min-width: 10%; white-space: collapse" class="tr-class">
+                {{ userTable.estado ? 'HABILITADO' : 'DESHABILITADO' }} </td>
+              <td style="min-width: 10%; white-space: collapse" class="tr-class">
+                <div class="pe-2">
+                  <button pButton pRipple type="button" class="p-button-raised p-button-success" icon="pi pi-user-edit"
+                    (click)="editUser(userTable)"></button>
+                </div>
+                <div class="pe-2">
+                  <button pButton pRipple type="button" class="p-button-raised p-button-help" icon="pi pi-lock-open"
+                    (click)="resetPassword(userTable)"></button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+
+        <!-- START DIALOG FOR CREATE AND EDIT USER -->
+        <p-dialog id="modalUsers" header="{{modalTittle}}" [(visible)]="displayModalUser" [modal]="true"
+          [style]="{width: '60vw'}" [draggable]="false" [resizable]="true" [closeOnEscape]="false" [closable]="false">
+
+          <div class="p-fluid grid mt-4">
+            <div class="p-input">
+              <span class="p-float-label">
+                <input type="text" id="username" [(ngModel)]="usuariosVM.username" pInputText autocomplete="off"
+                  onkeydown="if(['Backspace','ArrowLeft','ArrowRight','Delete','Tab','Enter','.'].includes(event.key) 
+                  || /^[a-zA-Z0-9.]$/.test(event.key)) return; event.preventDefault();"
+                  style="text-transform: lowercase;" [required]="true" [disabled]="blockedFields">
+                <label for="username">Usuario</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.username == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input">
+              <label for="float-input-estado">Estado (Habilitado/Deshabilitado)</label><br>
+              <p-inputSwitch id="float-input-estado" aria-describedby="estado-help"
+                [(ngModel)]="usuariosVM.estado"></p-inputSwitch>
+            </div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input">
+              <label for="float-input-estado">Contraseña</label><br>
+              <p><strong>Nota:</strong> La Contraseña Del Usuario Al Ser Creado Será Su Número De Documento De Identidad
+                Al Iniciar Sesión Por Primera Vez Tendrá La Opción De Cambiarla.</p>
+            </div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <input type="text" style="text-transform: uppercase;" id="name" [(ngModel)]="usuariosVM.nombre"
+                  pInputText autocomplete="off" [required]="true">
+                <label for="name">Nombre Completo</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.nombre == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <input type="text" style="text-transform: uppercase;" id="primerNombre"
+                  [(ngModel)]="usuariosVM.primerNombre" pInputText autocomplete="off" [required]="true">
+                <label for="primerNombre">Primer Nombre</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.primerNombre == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <input type="text" style="text-transform: uppercase;" id="segundoNombre"
+                  [(ngModel)]="usuariosVM.segundoNombre" pInputText autocomplete="off">
+                <label for="segundoNombre">Segundo Nombre</label>
+              </span>
+            </div>
+            <div class="help-text-optional" *ngIf="usuariosVM.segundoNombre == null">(Este Campo Es Opcional)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <input type="text" style="text-transform: uppercase;" id="primerApellido"
+                  [(ngModel)]="usuariosVM.primerApellido" pInputText autocomplete="off" [required]="true">
+                <label for="primerApellido">Primer Apellido</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.primerApellido == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <input type="text" style="text-transform: uppercase;" id="segundoApellido"
+                  [(ngModel)]="usuariosVM.segundoApellido" pInputText autocomplete="off">
+                <label for="segundoApellido">Segundo Apellido</label>
+              </span>
+            </div>
+            <div class="help-text-optional" *ngIf="usuariosVM.segundoApellido == null">(Este Campo Es Opcional)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <input type="email" id="email" style="text-transform: lowercase;" [(ngModel)]="usuariosVM.email"
+                  pInputText autocomplete="off" [required]="true">
+                <label for="email">Email</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.email == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <p-inputNumber id="identificationDocument" [(ngModel)]="usuariosVM.documento"
+                  inputId="identificationDocument" autocomplete="off" [useGrouping]="false" [required]="true"
+                  [disabled]="blockedFields">
+                </p-inputNumber>
+                <label for="identificationDocument">Documento Identidad</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.documento == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <p-inputNumber id="phoneNumber" inputId="phoneNumber" [(ngModel)]="usuariosVM.telefono"
+                  autocomplete="off" [useGrouping]="false" [required]="true">
+                </p-inputNumber>
+                <label for="phoneNumber">Teléfono</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.telefono == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <p-dropdown id="rol" [(ngModel)]="usuariosVM.rol" [options]="rolModel" optionLabel="nombre"
+                  appendTo="body" [autoDisplayFirst]="false" optionValue="id" [required]="true"
+                  [disabled]="blockedFields" [virtualScroll]="true" [itemSize]="20"></p-dropdown>
+                <label for="rol">Rol</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.rol == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <p-dropdown id="position" [(ngModel)]="usuariosVM.grado" [options]="militaryGradeModel"
+                  optionLabel="nombre" appendTo="body" optionValue="id" [autoDisplayFirst]="false" [filter]="true"
+                  [required]="true" [virtualScroll]="true" [itemSize]="20"></p-dropdown>
+                <label for="position">Grado</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.grado == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <div class="p-inputgroup">
+                <span class="p-float-label">
+                  <input id="float-input-dependencia" aria-describedby="dependencia-help" type="text"
+                    class="full-width-input" pInputText *ngIf="dependencia" [(ngModel)]="dependencia.nombre" else
+                    [(ngModel)]="usuariosVM.dependenciaLabel" readonly>
+                  <label for="float-input-dependencia">Dependencia</label>
+                </span>
+                <p-button (click)="showTreeDependence()">Seleccionar</p-button><br>
+              </div>
+              <app-tree-dependence *ngIf="treeDependence" (dependence)="dependenceSelected($event)"
+                (close)="hiddenTreeDependence()"></app-tree-dependence>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.dependencia == null || usuariosVM.dependencia == undefined">
+              (Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <p-dropdown id="clasificacion" [(ngModel)]="usuariosVM.clasificacion" [options]="classificationModel"
+                  appendTo="body" [group]="true" optionValue="value.id" [autoDisplayFirst]="false" [required]="true"
+                  [disabled]="blockedFields" [virtualScroll]="true" [itemSize]="20">
+                  <ng-template let-classification pTemplate="group">
+                    <div class="flex align-items-center">
+                      <span>{{classification.label}}</span>
+                    </div>
+                  </ng-template>
+                </p-dropdown>
+                <label for="clasificacion">Clasificación</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="usuariosVM.clasificacion == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <p-multiSelect id="cargos" [options]="cargosCombo" [showToggleAll]="false" optionLabel="nombre"
+                  [(ngModel)]="usuariosVM.cargos" [filter]="true" [itemSize]="2" [virtualScroll]="true"
+                  class="multiselect-custom-virtual-scroll" appendTo="body" [required]="true">
+                  <ng-template let-position pTemplate="item">
+                    <div class="country-item">
+                      <div>{{ position.nombre }}</div>
+                    </div>
+                  </ng-template>
+                </p-multiSelect>
+                <label for="cargos">Cargos</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="!usuariosVM.cargos">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input">
+              <div *ngIf="usuariosVM.pathFirma">
+                <h1 style="color: green;">EL USUARIO YA CUENTA CON UNA FIRMA CARGADA EN EL SISTEMA</h1>
+              </div>
+              <div *ngIf="usuariosVM.pathFirma == null">
+                <h1 style="color: red;">EL USUARIO NO HA CARGADO LA FIRMA EN EL SISTEMA</h1>
+              </div>
+            </div>
+
+          </div>
+
+          <ng-template pTemplate="footer">
+            <p-button icon="pi pi-check" (click)="displayModalConfirmation=true" label="Guardar"
+              styleClass="p-button-outlined p-button-success"></p-button>
+
+            <p-button icon="pi pi-times" (click)="displayModalUser=false" label="Cancelar"
+              styleClass="p-button-outlined p-button-danger"></p-button>
+          </ng-template>
+        </p-dialog>
+
+        <!-- START DIALOG FOR CONFIRMATION -->
+        <p-dialog header="Confirmación" [(visible)]="displayModalConfirmation" [modal]="true" [draggable]="false"
+          [closable]="false">
+          <p>¿El Usuario <b>{{ usuariosVM.nombre }}</b> Puede Tener Documentos Pendientes, Esta Seguro Que Quiere
+            Actualizarlo?</p>
+          <p-footer>
+            <button pButton pRipple type="button" label="Si" class="p-button-outlined p-button-success"
+              icon="pi pi-check" (click)="onSubmit()"></button>
+            <button pButton pRipple type="button" label="No" class="p-button-outlined p-button-danger"
+              icon="pi pi-times" (click)="displayModalConfirmation=false"></button>
+          </p-footer>
+        </p-dialog>
+        <!-- END DIALOG FOR CONFIRMATION -->
+      </div>
+    </div>
+  </div>
+</div>

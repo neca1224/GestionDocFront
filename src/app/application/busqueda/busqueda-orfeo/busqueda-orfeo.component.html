@@ -1,0 +1,228 @@
+<div class="container-body">
+  <div class="container-fluid" id="masterdiv">
+    <app-spinner *ngIf="spinner"></app-spinner>
+    <div class="row cus-root-container">
+
+      <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+        rejectButtonStyleClass="p-button-raised p-button-danger" acceptButtonStyleClass="p-button-raised p-button-info"
+        [closeOnEscape]="false" [closable]="false" acceptLabel="Si"></p-confirmDialog>
+      <p-toast></p-toast>
+
+      <div class="pt-4 pb-3" style="text-align: center;">
+        <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+      </div>
+
+      <p-card class="card-opcbusqueda">
+        <!-- Fila 1: Campos de búsqueda principal -->
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+          <!-- Radicado -->
+          <div class="p-inputgroup" style="width: 250px; flex-direction: column;">
+            <label for="radicado">Radicado</label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon">
+                <i class="pi pi-hashtag"></i>
+              </span>
+              <input id="radicado" type="number" pInputText [(ngModel)]="busquedaAvanzadaRequest.radicado" />
+              <button pButton *ngIf="busquedaAvanzadaRequest.radicado" icon="pi pi-times" class="p-button-danger"
+                (click)="clearField('radicado')"></button>
+            </div>
+          </div>
+
+          <!-- Asunto -->
+          <div class="p-inputgroup" style="width: 250px; flex-direction: column;">
+            <label for="asunto">Asunto</label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon">
+                <i class="pi pi-comment"></i>
+              </span>
+              <input id="asunto" type="text" pInputText [(ngModel)]="busquedaAvanzadaRequest.asunto" />
+              <button pButton *ngIf="busquedaAvanzadaRequest.asunto" icon="pi pi-times" class="p-button-danger"
+                (click)="clearField('asunto')"></button>
+            </div>
+          </div>
+
+          <!-- Fecha inicial -->
+          <div style="display: flex; flex-direction: column; width: 200px;">
+            <label for="fechaInicio">Fecha Inicial</label>
+            <p-calendar id="fechaInicio" [(ngModel)]="busquedaAvanzadaRequest.fechaInicio" [showIcon]="true"
+              style="width: 100%;"></p-calendar>
+          </div>
+
+          <!-- Fecha final -->
+          <div style="display: flex; flex-direction: column; width: 200px;">
+            <label for="fechaFinal">Fecha Final</label>
+            <p-calendar id="fechaFinal" [(ngModel)]="busquedaAvanzadaRequest.fechaFinal" [showIcon]="true"
+              style="width: 100%;"></p-calendar>
+          </div>
+
+          <!-- Botón Buscar -->
+          <div style="padding-top: 1.5rem;">
+            <button pButton label="Buscar" icon="pi pi-search" class="bt-buscar" (click)="search()"></button>
+          </div>
+
+        </div>
+
+      </p-card>
+
+      <p-card class="card-tabla">
+
+        <!-- START OF TABLE -->
+        <p-table #dt1 dataKey="id" [value]="busquedaAvanzadaResponse" styleClass="p-datatable-gridlines"
+          [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10"
+          columnResizeMode="expand" [showCurrentPageReport]="true" responsiveLayout="scroll"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+          [rowsPerPageOptions]="[10,25,50]"
+          [globalFilterFields]="[
+                  'asunto', 'radicado', 'fecharadicacion', 'remitente', 'usuarioactual', 'dependenciaactual', 'usuarioanterior']">
+
+          <ng-template pTemplate="caption">
+            <div class="flex" style="text-align: left;">
+              <i class="pi pi-search icon-search"></i>
+              <input pInputText type="text" class="input-search"
+                (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th pResizableColumn style="flex-basis:8%; white-space: collapse" class="th-class">RADICADO</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">FECHA RADICACIÓN</th>
+              <th pResizableColumn style="flex-basis:15%; white-space: collapse" class="th-class">ASUNTO</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">REMITENTE -
+                DESTINATARIO</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">USUARIO ACTUAL</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">DEPENDENCIA ACTUAL
+              </th>
+              <th pResizableColumn style="flex-basis:8%; white-space: collapse" class="th-class">USUARIO ANTERIOR</th>
+              <th pResizableColumn style="flex-basis:8%; white-space: collapse" class="th-class">CLASIFICACIÓN</th>
+              <th pResizableColumn style="flex-basis:20%; white-space: collapse" class="th-class">ACCIÓN</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-radicado>
+            <tr>
+              <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                {{ radicado.radicado ?? 'SIN RADICADO' }}</td>
+
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">{{
+                radicado.fecharadicacion |
+                date: 'yyyy-MM-dd hh:mm a' }}</td>
+
+              <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+                {{ radicado.asunto??'' }}</td>
+
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                {{radicado.remitente??'SIN REMITENTE - DESTINATARIO'
+                }}</td>
+
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                {{radicado.usuarioactual??'SIN USUARIO ACTUAL'
+                }}</td>
+
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">{{
+                radicado.dependenciaactual??'SIN DEPENDENCIA ACTUAL' }}</td>
+
+
+              <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                {{radicado.usuarioanterior ?? 'SIN USUARIO ANTERIOR'}}</td>
+
+              <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                {{clasificaciones[radicado.clasificacion] ?? 'SIN CLASIFICACIÓN'}}</td>
+
+              <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                <div class="pe-2">
+                  <button pButton pRipple type="button" class="p-button-raised p-button-success" icon="pi pi-history"
+                    label="Historial" (click)="historial(radicado.radicado)"></button>
+                </div>
+                <div class="pe-2">
+                  <button pButton pRipple *ngIf="radicado.radipath" type="button" class="p-button-raised p-button-info" icon="pi pi-eye"
+                    label="Visualizar" (click)="view(radicado)"></button>
+                </div>
+              </td>
+
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <!-- END OF TABLE FOR TRAYS -->
+      </p-card>
+    </div>
+  </div>
+</div>
+
+
+<p-dialog header="HISTORIAL DEL DOCUMENTO" [(visible)]="displayModalHistorial" [modal]="true" [style]="{width: '80vw'}"
+  [draggable]="false" [resizable]="false" [closeOnEscape]="false">
+  <p-card class="card-tabla">
+
+    <!-- START OF TABLE -->
+    <p-table #dt2 dataKey="id" [value]="historialEventos" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+      [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10" columnResizeMode="expand"
+      [showCurrentPageReport]="true" responsiveLayout="scroll"
+      currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+      [rowsPerPageOptions]="[10,25,50]" [globalFilterFields]="[
+                  'dependenciaasignado', 'usuarioasignado', 'observacion', 'usuariodestino', 'dependenciadestino']">
+
+      <ng-template pTemplate="caption">
+        <div class="flex" style="text-align: left;">
+          <i class="pi pi-search icon-search"></i>
+          <input pInputText type="text" class="input-search"
+            (input)="dt2.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+        </div>
+      </ng-template>
+
+      <ng-template pTemplate="header">
+        <tr>
+          <th pResizableColumn style="flex-basis:8%; white-space: collapse" class="th-class">FECHA</th>
+          <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">DEPENDENCIA ASIGNADA</th>
+          <th pResizableColumn style="flex-basis:15%; white-space: collapse" class="th-class">USUARIO ASIGNADO</th>
+          <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">OBSERVACIÓN</th>
+          <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">USUARIO DESTINO</th>
+          <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">DEPENDENCIA DESTINO</th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-radicado>
+        <tr>
+          <td style="flex-basis:8%; white-space: collapse" class="tr-class">{{
+            radicado.fecha |
+            date: 'yyyy-MM-dd hh:mm a' }}</td>
+
+          <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+            {{ radicado.dependenciaasignado??'SIN DEPENDENCIA ASIGNADA' }}</td>
+
+          <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+            {{radicado.usuarioasignado??'SIN USUARIO ASIGNADO'
+            }}</td>
+
+          <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+            {{radicado.observacion??'SIN OBSERVACIÓN'
+            }}</td>
+
+          <td style="flex-basis:10%; white-space: collapse" class="tr-class">{{
+            radicado.usuariodestino??'SIN USUARIO DE DESTINO' }}</td>
+
+
+          <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+            {{radicado.dependenciadestino ?? 'SIN DEPENDENCIA DE DESTINO'}}</td>
+
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr>
+          <td colspan="5">No Se Encontraron Registros.</td>
+        </tr>
+      </ng-template>
+    </p-table>
+    <!-- END OF TABLE FOR TRAYS -->
+  </p-card>
+
+</p-dialog>
+
+
+<p-dialog [(visible)]="viewModalDoc" header="Visualización" [modal]="true"
+  [style]="{width: '80vw', heigth: '80vw'}">
+  <app-viewer-orfeo *ngIf="viewModalDoc" [path]="radicado.radipath"></app-viewer-orfeo>
+</p-dialog>

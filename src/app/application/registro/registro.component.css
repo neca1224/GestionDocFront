@@ -1,0 +1,120 @@
+.container-body {
+  background-image: url("../../../assets/img/background-sigde/background-white.jpeg");
+  background-repeat: no-repeat; /* Evita que el fondo se repita */
+  background-size: cover; /* Hace que el fondo cubra toda la página */
+  background-attachment: fixed; /* Mantiene el fondo fijo mientras se hace scroll */
+  height: 100%; /* Asegura que el fondo abarque el 100% de la pantalla */
+  margin: 0;
+  padding: 0;
+}
+
+.header {
+  text-align: center;
+}
+
+h3,
+h5 {
+  font-weight: bold;
+}
+
+.img-process {
+  z-index: 1000;
+}
+
+p.page-title {
+  font-weight: bold;
+  font-size: 2rem;
+  text-align: center;
+  word-wrap: break-word;
+  overflow: visible;
+  white-space: normal;
+  max-width: 100%;
+}
+
+.process-grid {
+  margin-top: 1rem;
+}
+
+.custom-card {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  padding-bottom: 2rem;
+  cursor: default;
+}
+
+::ng-deep .custom-card .p-card .p-card-body {
+  border-radius: 6px;
+  border-style: solid;
+  border-color: #4e644d;
+  position: relative;
+}
+
+::ng-deep .custom-card .p-card:hover .p-card-body {
+  transition: transform 0.2s;
+  transform: scale(1.005);
+  background-color: #4e644d;
+  cursor: pointer;
+}
+
+/*  */
+
+.custom-card:hover h3,
+.custom-card:hover p,
+.custom-card:hover .redirect,
+.custom-card:hover i {
+  color: white;
+}
+
+.custom-card p {
+  font-family: Arial;
+  font-size: 15px;
+  color: #000000;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+}
+
+.title-icon-container {
+  font-family: Arial;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #000000;
+}
+
+.title-icon-container i {
+  font-size: 30px;
+  color: #000000;
+}
+
+.pt-4.pb-3 {
+  margin-top: 80px;
+}
+
+.redirect-container {
+  position: absolute;
+  cursor: pointer;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.redirect {
+  display: inline-block;
+  line-height: 1;
+}
+
+.icon-redirect {
+  font-size: 1.2rem;
+  line-height: 1;
+}

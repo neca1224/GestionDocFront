@@ -1,0 +1,555 @@
+<div class="container-body">
+  <app-spinner *ngIf="spinner"></app-spinner>
+  <p-toast></p-toast>
+  <br><br>
+  <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10,10]" layout="vertical">
+    <ng-template pTemplate>
+      <p-splitter [style]="{'height': 'max-content'}" class="holi" [panelSizes]="[10,10]" layout="horizontal">
+        <ng-template pTemplate>
+          <div class="col flex align-items-center justify-content-center container-form">
+            <div class="header">
+              <h3>Comunicaciones Oficiales Recibidas – (Entrada)</h3>
+            </div>
+
+            <!-- Contenedor para tablas de primera pantalla -->
+            <div *ngIf="!validateRadicado">
+              <!-- Dependencias -->
+              <div class="p-input">
+                <label for="float-input-dependencia">Dependencia Destino</label><br>
+                <input id="float-input-dependencia" aria-describedby="dependencia-help"
+                  *ngIf="documento.dependenciaDestino" type="text" class="full-width-select-modal" pInputText
+                  [(ngModel)]="documento.dependenciaDestino.nombre" [disabled]="formDisabled" readonly
+                  [required]="true">
+                <p-button (click)="showTreeDependence()" [hidden]="formDisabled">Seleccionar</p-button><br>
+                <small id="dependencia-help">Seleccione La Dependencia De Destino Del Documento.</small>
+              </div>
+              <app-tree-dependence *ngIf="treeDependence" (dependence)="dependenceSelected($event)"
+                (close)="hiddenTreeDependence()"></app-tree-dependence>
+              <!-- Dependencias -->
+              <div class="help-text" *ngIf="documento.dependenciaDestino == null">
+                (Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Trds -->
+              <div class="p-input" *ngIf="showTrd">
+                <label for="float-input-trd">Tabla De Retención Documental</label><br>
+                <input id="float-input-trd" aria-describedby="trd-help" *ngIf="documento.trd" type="text"
+                  class="full-width-select-modal" pInputText [required]="true" [(ngModel)]="documento.trd.nombre" [disabled]="formDisabled"
+                  readonly>
+                <p-button (click)="showTreeTrd()" [hidden]="instanceProcess.procesoEstado.indicativo == '6EE'">Seleccionar</p-button><br>
+                <small id="trd-help">Seleccione La Tabla De Retención Documental A La Que Pertenece El Documento.</small>
+              </div>
+              <app-tree-trd *ngIf="treeTrd" (trd)="trdSelected($event)" (close)="hiddenTreeTrd()"></app-tree-trd>
+              <!-- Trds -->
+              <div class="help-text" *ngIf="documento.trd == null && showTrd">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal" *ngIf="showTrd"></p-divider>
+
+              <!-- Empresa o entidad externa -->
+              <div class="p-input">
+                <label for="userBoss">Empresa O Entidad Externa</label><br>
+                <input *ngIf="documento.destinoExterno" class="full-width-select-modal" type="text" id="userBoss"
+                  [(ngModel)]="documento.destinoExterno.nombre" pInputText>
+                <p-button (click)="showModalExternalEntity()">Seleccionar</p-button><br>
+                <small id="nom-rem-help">Seleccione De La Tabla La Empresa O Entidad Productora Del Documento.</small>
+                <br>
+              </div>
+              <!-- Empresa o entidad externa -->
+              <div class="help-text" *ngIf="documento.destinoExterno == null">(Este Campo Es Obligatorio)
+              </div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Nombre del remitente -->
+              <div class="p-input">
+                <label for="float-input-nom-rem">Nombre Del Remitente</label><br>
+                <input class="full-width-input" type="text" id="float-input-nom-rem" [required]="true"
+                  aria-describedby="nom-rem-help" pInputText [(ngModel)]="documento.nombreAutorExterno"
+                  (ngModelChange)="onInputChange($event)" [maxLength]="30" [style]="{'width':'90%'}" /><br>
+                <small id="nom-rem-help">El Nombre Del Remitente Hace Referencia A La Persona Que Esta Enviando El Documento.</small>
+              </div>
+              <!-- Nombre del remitente -->
+              <div class="help-text" *ngIf="documento.nombreAutorExterno == null">
+                (Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Grado del remitente -->
+              <div class="p-input">
+                <label for="float-input-gra-rem">Grado O Tratamiento</label><br>
+                <input class="full-width-input" type="text" id="float-input-gra-rem"
+                  aria-describedby="gra-rem-help" pInputText [(ngModel)]="documento.gradoExterno"
+                  (ngModelChange)="onInputChange($event)" [maxLength]="30" [style]="{'width':'90%'}" /><br>
+                <small id="gra-rem-help">El Tratamiento Del Remitente Hace Referencia Al Grado Que Tiene La Persona Externa.</small>
+              </div>
+              <!-- Grado del remitente -->
+              <div class="help-text-optional" *ngIf="documento.gradoExterno == null">(Este Campo Es Opcional)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Cargo del remitente -->
+              <div class="p-input">
+                <label for="float-input-car-rem">Cargo Del Remitente</label><br>
+                <input class="full-width-input" type="text" id="float-input-car-rem" [required]="true"
+                  aria-describedby="car-rem-help" pInputText [(ngModel)]="documento.cargoExterno"
+                  (ngModelChange)="onInputChange($event)" [maxLength]="30" [style]="{'width':'90%'}" /><br>
+                <small id="car-rem-help">El Cargo Del Remitente Hace Referencia Al Que Tiene La Persona En La Entidad.</small>
+              </div>
+              <!-- Cargo del remitente -->
+              <div class="help-text" *ngIf="documento.cargoExterno == null">(Este Campo Es Obligatorio)
+              </div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Email del remitente -->
+              <div class="p-input">
+                <label for="float-input-email-rem">Email Del Remitente</label><br>
+                <input class="full-width-input" type="email" id="float-input-email-rem" [required]="true"
+                  aria-describedby="email-rem-help" pInputText [(ngModel)]="documento.email"
+                  (ngModelChange)="onInputChange($event)" [maxLength]="30" [style]="{'width':'90%'}"
+                   placeholder="example@domain.com" 
+                   [email]="true"/><br>
+                   <!--  mask="A*@A*.A*" -->
+                <small id="email-rem-help">El Email Del Remitente Hace Referencia Al Que Tiene La Persona En La Entidad.</small>
+              </div>
+              <!-- Email del remitente -->
+              <div class="help-text" *ngIf="documento.email == null">(Este Campo Es Obligatorio)
+              </div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Telefono del remitente -->
+              <div class="p-input">
+                <label for="float-input-tel-rem">Telefono Del Remitente</label><br>
+                <p-inputNumber class="full-width-input" id="float-input-tel-rem" [(ngModel)]="documento.telefono"
+                  inputId="telRem" aria-describedby="tel-rem-help" autocomplete="off" [maxlength]="10"
+                  [useGrouping]="false" [required]="true" (ngModelChange)="onInputChange($event)"
+                  [style]="{'width':'100%'}" [maxlength]="10">
+                </p-inputNumber><br>
+                <small id="tel-rem-help">El Telfono Del Remitente Hace Referencia Al Que Se Pueden Comunicar En Caso De Requerirlo.</small>
+              </div>
+              <!-- Telefono del remitente -->
+              <div class="help-text" *ngIf="documento.telefono == null">(Este Campo Es Obligatorio)
+              </div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Asunto -->
+              <div class="p-input">
+                <label for="float-input-asunto">Asunto</label><br>
+                <input class="full-width-input" type="text" id="float-input-asunto" [required]="true"
+                  aria-describedby="asunto-help" pInputText [(ngModel)]="documento.asunto"
+                  (ngModelChange)="onInputChange($event)" [maxLength]="250" [style]="{'width':'90%'}" /><br>
+                <small id="asunto-help">El Asunto Del Documento Es Un Texto Corto Que Describe El Documento Preferiblemente De Manera Única.</small>
+              </div>
+              <!-- Asunto -->
+              <div class="help-text" *ngIf="documento.asunto == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Fecha de emision -->
+              <div class="p-input">
+                <label for="float-input-date-suscription">Fecha Del Emision</label>
+                <br>
+                <p-calendar [(ngModel)]="documento.fechaSuscripcion" (ngModelChange)="onInputChange($event)"
+                  [required]="true" [maxDate]="maxDateCurrent" [readonlyInput]="true" id="float-input-date-suscription"
+                  aria-describedby="date-suscription-help" [style]="{'width':'90%'}" [showTime]="true"
+                  hourFormat="24" [disabled]="true"></p-calendar>
+                <br>
+                <small id="date-suscription-help">Determina La Fecha Donde Se Llevó A Cabo La Actividad Que Motivo La Elaboración Del Acta.</small>
+              </div>
+              <!-- Fecha de emision -->
+              <div class="help-text" *ngIf="documento.fechaSuscripcion == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Radicado externo -->
+              <div class="p-input">
+                <label for="float-input-rad-ext">Número del documento o referencia</label><br>
+                <input class="full-width-input" type="text" id="float-input-rad-ext" [required]="true"
+                  aria-describedby="rad-ext-help" pInputText [(ngModel)]="documento.radicadoExterno"
+                  (ngModelChange)="onInputChange($event)" [maxLength]="30" [style]="{'width':'90%'}" /><br>
+                <small id="rad-ext-help">El número del documento o referencia es un texto corto único
+                  del
+                  documento entrante.</small>
+              </div>
+              <!-- Radicado externo -->
+              <div class="help-text" *ngIf="documento.radicadoExterno == null">(Este Campo Es Obligatorio)
+              </div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Numero de paginas -->
+              <div class="p-input">
+                <label for="float-input-numberPages">Número De Páginas</label><br>
+                <p-inputNumber class="full-width-input" id="numberPages" [(ngModel)]="documento.numeroPaginas"
+                  inputId="numberPages" aria-describedby="numberPages-help" autocomplete="off" [maxlength]="10"
+                  [useGrouping]="false" [required]="true" (ngModelChange)="onInputChange($event)"
+                  [style]="{'width':'100%'}">
+                </p-inputNumber>
+                <br>
+                <small id="numberPages-help">El Número De Páginas Hace Referencia A La Cantidad De Páginas Del Documento Que Se Esta Recibiendo.</small>
+              </div>
+              <!-- Numero de paginas -->
+              <div class="help-text" *ngIf="documento.numeroPaginas == null">(Este Campo Es Obligatorio)
+              </div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Clasificacion -->
+              <div class="p-input">
+                <label for="float-input-clasificacion">Nivel De Clasificación</label>
+                <br>
+                <p-dropdown id="clasificacion" [ngModel]="documento.clasificacion"
+                  (ngModelChange)="onClasificacionChange($event)" [options]="classificationModel" appendTo="body" [group]="true"
+                  [autoDisplayFirst]="false" [showClear]="true" [style]="{'width':'90%'}" >
+                  <ng-template let-classification pTemplate="group">
+                    <div class="flex align-items-center">
+                      <span>{{classification.label}}</span>
+                    </div>
+                  </ng-template>
+                </p-dropdown>
+                <br>
+                <small id="clasificacion-help">Establecer El Nivel De Clasificación Del Documento.</small>
+              </div>
+              <!-- Clasificacion -->
+              <div class="help-text" *ngIf="documento.clasificacion == null">(Este Campo Es Obligatorio)
+              </div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Departamento Suscripcion -->
+              <div class="p-input">
+                <label for="float-input-departament">Departamento Donde Se Recibio El Documento</label><br>
+
+                <p-dropdown id="departament" [options]="departmentModel"
+                  (onChange)="onDepartmentChange($event)" optionLabel="nombre"
+                  [(ngModel)]="departmentSelected" [filter]="true" [autoDisplayFirst]="false" [virtualScroll]="true" [itemSize]="20" 
+                  placeholder="Seleccione un departamento..." [style]="{'width':'90%'}"></p-dropdown>
+                <br>
+                <small id="departament-help">Determina El Departamento Donde Se Recibio El Documento.</small>
+              </div>
+              <!-- Departamento Suscripcion -->
+              <div class="help-text" *ngIf="departmentSelected?.id == null">(Este Campo Es Obligatorio)
+              </div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Municipio Suscripcion -->
+              <div *ngIf="departmentSelected?.id" class="p-input">
+                <label for="float-input-municipality">Municipio Donde Se Recibio El Documento</label>
+                <br>
+                <p-dropdown class="full-width-input" id="munipality" [options]="municipalityModel"
+                  (onChange)="onMunipalityChange($event)" optionLabel="nombre"
+                  [(ngModel)]="municipalitySelected" [filter]="true" [autoDisplayFirst]="false" [virtualScroll]="true" [itemSize]="20" 
+                  placeholder="Seleccione un municipio..." [style]="{'width':'90%'}" [required]="true"></p-dropdown>
+                <br>
+                <small id="municipality-help">Determina El Municipio Donde Se Recibio El Documento.</small>
+                <div class="help-text" *ngIf="municipalitySelected?.id == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Municipio Suscripcion -->
+
+              <!-- Cargos del usuario -->
+              <div class="p-input">
+                <label for="float-input-cargos">Cargos Del Usuario</label>
+                <br>
+                <p-dropdown id="float-input-cargos" aria-describedby="cargos-help"
+                  [options]="positionModel" [ngModel]="documento.cargoElabora" (ngModelChange)="onCargoChange($event)"
+                  optionLabel="nombre" [autoDisplayFirst]="false" [style]="{'width':'90%'}" [virtualScroll]="true" [itemSize]="2" ></p-dropdown>
+                <br>
+                <small id="cargos-help">Establecer El Cargo Con El Cual Se Creará El Documento.</small>
+              </div>
+              <!-- Cargos del usuario -->
+            </div>
+            <div class="help-text" *ngIf="documento.cargoElabora == null">(Este Campo Es Obligatorio)</div>
+            <!-- Contenedor para tablas de primera pantalla -->
+
+            <!-- START DIALOG FOR SELECTED EXTERNAL ENTITY -->
+            <p-dialog header="Buscar empresa o entidad externa" [(visible)]="displayModalExternalEntity" [modal]="true"
+              [style]="{width: '60vw'}" [draggable]="false" [resizable]="false" [closeOnEscape]="false">
+
+              <p-table #dt2 dataKey="id" [value]="externalDestinationModel" [(selection)]="externalEntitySelected"
+                styleClass="p-datatable-gridlines" [resizableColumns]="true" [scrollable]="true" scrollHeight="auto"
+                columnResizeMode="expand" [showCurrentPageReport]="true" responsiveLayout="scroll" [paginator]="true"
+                [rows]="5" currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+                [globalFilterFields]="[
+                                  'sigla', 'nombre', 'direccion', 'municipio.nombre']">
+
+                <ng-template pTemplate="caption">
+                  <div class="flex" style="text-align: center;">
+                    <input pInputText type="text" class="input-search"
+                      (input)="dt2.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+                    <i class="pi pi-search icon-search"></i>
+                  </div>
+                </ng-template>
+
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th pResizableColumn style="flex-basis:1%;" class="th-class">ACCION</th>
+                    <th pResizableColumn style="flex-basis:8%;" class="th-class">SIGLA</th>
+                    <th pResizableColumn style="flex-basis:20%;" class="th-class">NOMBRE</th>
+                    <th pResizableColumn style="flex-basis:10%;" class="th-class">DIRECCION</th>
+                    <th pResizableColumn style="flex-basis:10%;" class="th-class">MUNICIPIO</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-externaEntity>
+                  <tr>
+                    <td style="flex-basis:1%; white-space: collapse" class="tr-class">
+                      <p-tableRadioButton name="selectedUser" [inputId]="user.id.toString()" [value]="externaEntity">
+                      </p-tableRadioButton>
+                    </td>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <label [for]="externaEntity.id">{{ externaEntity.sigla }}</label>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      <label [for]="externaEntity.id">{{ externaEntity.nombre }}</label>
+                    </td>
+                    <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                      <label [for]="externaEntity.id">{{ externaEntity.direccion }}</label>
+                    </td>
+                    <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                      <label [for]="externaEntity.id">
+                        {{ externaEntity.municipio ? externaEntity.municipio.nombre : 'SIN MUNICIPIO' }}</label>
+                    </td>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="emptymessage">
+                  <tr>
+                    <td colspan="5">No Se Encontraron Registros.</td>
+                  </tr>
+                </ng-template>
+              </p-table>
+
+              <ng-template pTemplate="footer">
+                <p-button icon="pi pi-check" *ngIf="externalEntitySelected?.id !== null" (click)="entitySelectedModal(externalEntitySelected)" label="Seleccionar"
+                  styleClass="p-button-outlined"></p-button>
+              </ng-template>
+            </p-dialog>
+            <!-- END DIALOG FOR SELECTED EXTERNAL ENTITY -->
+
+            <!-- Contenedor para tablas de segunda pantalla -->
+            <div *ngIf="validateRadicado" style="width: 100% !important">
+
+              <!-- Dependencias -->
+              <div class="p-input" *ngIf="hideComponents">
+                <label for="float-input-dependencia">Dependencia Destino</label><br>
+                <input id="float-input-dependencia" aria-describedby="dependencia-help"
+                  *ngIf="documento.dependenciaDestino" type="text" class="full-width-select-modal" pInputText
+                  [(ngModel)]="documento.dependenciaDestino.nombre" [disabled]="formDisabled" readonly
+                  [required]="true">
+                <p-button (click)="showTreeDependence()" [hidden]="formDisabled">Seleccionar</p-button><br>
+                <small id="dependencia-help">Seleccione La Dependencia De Destino Del Documento.</small>
+              </div>
+              <app-tree-dependence *ngIf="treeDependence" (dependence)="dependenceSelected($event)"
+                (close)="hiddenTreeDependence()"></app-tree-dependence>
+              <!-- Dependencias -->
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Trds -->
+              <div *ngIf="showTrd">
+                <div class="p-input">
+                  <label for="float-input-trd">Tabla De Retención Documental</label><br>
+                  <input id="float-input-trd" aria-describedby="trd-help" *ngIf="documento.trd" type="text"
+                    class="full-width-select-modal" pInputText [required]="true" [(ngModel)]="documento.trd.nombre" [disabled]="formDisabled"
+                    readonly>
+                  <p-button (click)="showTreeTrd()" [hidden]="instanceProcess.procesoEstado.indicativo == '6EE'">Seleccionar</p-button><br>
+                  <small id="trd-help">Seleccione La Tabla De Retención Documental A La Que Pertenece El Documento.</small>
+                </div>
+                <app-tree-trd *ngIf="treeTrd" (trd)="trdSelected($event)" (close)="hiddenTreeTrd()"></app-tree-trd>
+                <!-- Trds -->
+                <p-divider layout="horizontal" *ngIf="showTrd"></p-divider>
+              </div>
+
+              <!-- Tabla de informacion del documento -->
+              <p-table #dt1 dataKey="id" [value]="documentModel" styleClass="p-datatable-gridlines"
+                [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [rows]="10" columnResizeMode="expand"
+                responsiveLayout="scroll">
+                <ng-template pTemplate="header">
+                  <tr>
+                    <th>Información Del Documento</th>
+                  </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-documento>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Radicado</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.radicado ? documento.radicado: '' }}</td>
+                  </tr>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Entidad O Empresa Externa</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.destinoExterno ? documento.destinoExterno.nombre: '' }}</td>
+                  </tr>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Nombre Del Remitente</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.nombreAutorExterno ? documento.nombreAutorExterno: '' }}</td>
+                  </tr>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Grado Del Remitente</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.gradoExterno ? documento.gradoExterno: '' }}</td>
+                  </tr>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Cargo Del Remitente</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.cargoExterno ? documento.cargoExterno: '' }}</td>
+                  </tr>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Asunto</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.asunto ? documento.asunto: '' }}</td>
+                  </tr>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Fecha De Emision</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.fechaSuscripcion | date: 'yyyy-MM-dd hh:mm a' }}</td>
+                  </tr>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Numero De Documento O Referencia</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.radicadoExterno ? documento.radicadoExterno: '' }}</td>
+                  </tr>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Numero De Paginas</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.numeroPaginas ? documento.numeroPaginas: '' }}</td>
+                  </tr>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Lugar De Suscripción</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.lugarSuscripcion ? documento.lugarSuscripcion.nombre: '' }}
+                      -
+                      {{ documento.lugarSuscripcion.departamento ?
+                      documento.lugarSuscripcion.departamento.nombre: '' }}</td>
+                  </tr>
+                  <tr>
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Nivel De Clasificación</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.clasificacion ? documento.clasificacion.nombre: '' }}</td>
+                  </tr>
+
+                  <tr *ngIf="!hideComponents">
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Dependencia Destino</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.dependenciaDestino ? documento.dependenciaDestino.nombre: '' }}
+                    </td>
+                  </tr>
+                  <tr *ngIf="!hideComponents">
+                    <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                      <strong>Trd</strong>
+                    </td>
+                    <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+                      {{ documento.trd ? documento.trd.nombre: '' }}</td>
+                  </tr>
+
+                </ng-template>
+              </p-table>
+              <!-- Tabla de informacion del documento -->
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Documento -->
+              <div class="p-input" *ngIf="hideComponents">
+                <label for="float-input-document">Adjunte El Documento (.pdf)</label><br>
+                <div class="btn-group">
+                  <div class="file-select" id="float-input-document">
+                    <input type="file" name="float-input-document" aria-describedby="document-help"
+                      (change)="onFileChange($event)" [required]="true" accept=".pdf, application/pdf" />
+                  </div>
+                  <small id="document-help">(Máx: 200MB)</small>
+                  <br>
+                </div>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Documento -->
+            </div>
+            <!-- Contenedor para tablas de segunda pantalla -->
+
+            <!-- WebViewer -->
+            <div *ngIf="documento.path">
+              <app-pdf-viewer></app-pdf-viewer>
+              <p-divider layout="horizontal"></p-divider>
+            </div>
+            <!-- WebViewer -->
+
+            <!-- Boton de descarga -->
+            <div *ngIf="documento.path">
+              <p-button label="Descargar" styleClass="p-button-raised p-button-info" icon="pi pi-download"
+                (onClick)="openModal()"></p-button>
+
+              <app-question-form *ngIf="isModalOpen" (formValid)="handleFormValid($event)"
+                (formValues)="handleFormValues($event)" (closeModal)="closeModal()">
+              </app-question-form>
+              <p-divider layout="horizontal"></p-divider>
+            </div>
+            <!-- Boton de descarga -->
+
+            <!-- Observaciones -->
+            <div class="p-input" *ngIf="documento.id != null">
+              <label class="mb-3" for="float-input-trd">Observaciones</label>
+              <br>
+
+              <div class="p-input" *ngFor="let document of observations">
+                <p>
+                  <strong>{{ document.usuGra ?? "" }}. {{ document.usuNom }}</strong>
+                  {{ document.docObsCua | date: 'yyyy-MM-dd hh:mm a' }}
+                </p>
+                <p>{{ document.docObs }}</p>
+              </div>
+
+              <div *ngIf="showObservaciones" class="p-input mt-4">
+                <textarea [style]="{'width':'90%'}" [rows]="3" [(ngModel)]="documentObservations.observacion"
+                  pInputTextarea placeholder="Ingrese su comentario aqui."></textarea>
+                <br>
+              </div>
+
+              <button *ngIf="showObservaciones" pButton pRipple type="button" label="Comentar" class="p-button-outlined p-button-success mt-3"
+                (click)="onSubmitObservation(documentObservations)" [disabled]="isLoading"></button>
+              <p-divider layout="horizontal"></p-divider>
+            </div>
+            <!-- Observaciones -->
+
+          </div>
+        </ng-template>
+
+        <ng-template pTemplate>
+          <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10,10]" layout="vertical">
+            <ng-template pTemplate *ngIf="instanceProcess.id">
+              <app-historial [instanceProcess]="instanceProcess"></app-historial>
+            </ng-template>
+            <ng-template pTemplate *ngIf="documento.id">
+                <app-documento-adjunto [documento]="documento" [disabled]="!hideComponents"></app-documento-adjunto>
+            </ng-template>
+            <ng-template pTemplate *ngIf="documento.sticker">
+              <div>
+                <!-- Boton de descarga -->
+                <p-button label="Descargar Sticker" styleClass="p-button-raised p-button-info" icon="pi pi-download"
+                  (onClick)="downloadSticker()"></p-button>
+                <!-- Boton de descarga -->
+                <app-pdf-viewer-sticker></app-pdf-viewer-sticker>
+              </div>
+            </ng-template>
+          </p-splitter>
+        </ng-template>
+      </p-splitter>
+    </ng-template>
+    <ng-template pTemplate>
+      <app-workflow-button-manager [documentData]="selectedFile"
+        [extension]="documento.extension"></app-workflow-button-manager>
+    </ng-template>
+  </p-splitter>
+
+
+</div>

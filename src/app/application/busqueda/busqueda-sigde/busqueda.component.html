@@ -1,0 +1,248 @@
+<div class="container-body">
+  <div class="container-fluid" id="masterdiv">
+    <app-spinner *ngIf="spinner"></app-spinner>
+    <div class="row cus-root-container">
+
+      <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+        rejectButtonStyleClass="p-button-raised p-button-danger" acceptButtonStyleClass="p-button-raised p-button-info"
+        [closeOnEscape]="false" [closable]="false" acceptLabel="Si"></p-confirmDialog>
+      <p-toast></p-toast>
+
+      <div class="pt-4 pb-3" style="text-align: center;">
+        <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+      </div>
+
+      <p-card class="card-opcbusqueda">
+        <!-- Fila 1: Campos de búsqueda principal -->
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+          <!-- Radicado -->
+          <div class="p-inputgroup" style="width: 250px; flex-direction: column;">
+            <label for="radicado">Radicado</label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon">
+                <i class="pi pi-hashtag"></i>
+              </span>
+              <input id="radicado" type="text" pInputText [(ngModel)]="busquedaAvanzada.radicado" />
+              <button pButton *ngIf="busquedaAvanzada.radicado" icon="pi pi-times" class="p-button-danger"
+                (click)="clearField('radicado')"></button>
+            </div>
+          </div>
+
+          <!-- Asunto -->
+          <div class="p-inputgroup" style="width: 250px; flex-direction: column;">
+            <label for="asunto">Asunto</label>
+            <div class="p-inputgroup">
+              <span class="p-inputgroup-addon">
+                <i class="pi pi-comment"></i>
+              </span>
+              <input id="asunto" type="text" pInputText [(ngModel)]="busquedaAvanzada.asunto" />
+              <button pButton *ngIf="busquedaAvanzada.asunto" icon="pi pi-times" class="p-button-danger"
+                (click)="clearField('asunto')"></button>
+            </div>
+          </div>
+
+          <!-- Fecha inicial -->
+          <div style="display: flex; flex-direction: column; width: 200px;">
+            <label for="fechaInicio">Fecha Inicial</label>
+            <p-calendar id="fechaInicio" [(ngModel)]="busquedaAvanzada.fechaInicio" [showIcon]="true"
+              style="width: 100%;"></p-calendar>
+          </div>
+
+          <!-- Fecha final -->
+          <div style="display: flex; flex-direction: column; width: 200px;">
+            <label for="fechaFinal">Fecha Final</label>
+            <p-calendar id="fechaFinal" [(ngModel)]="busquedaAvanzada.fechaFinal" [showIcon]="true"
+              style="width: 100%;"></p-calendar>
+          </div>
+
+          <!-- Botón Buscar -->
+          <div style="padding-top: 1.5rem;">
+            <button pButton label="Buscar" icon="pi pi-search" class="bt-buscar" (click)="search()"></button>
+          </div>
+
+          <!-- Filtros avanzados -->
+          <div style="padding-top: 1.5rem;">
+            <button pButton label="Más filtros" icon="pi pi-sliders-h" class="bt-flavz"
+              (click)="deev.hidden = !deev.hidden"></button>
+          </div>
+        </div>
+
+        <p-divider *ngIf="!deev.hidden"></p-divider>
+
+        <div class="form-inline-horizontal" hidden="true" #deev>
+          <!-- Dependencia destino -->
+          <div class="form-group-vertical">
+            <label for="dependencia">Dependencia De Destino</label>
+            <div class="p-input">
+              <button type="button" pButton icon="pi pi-times" class="p-button-danger"
+                *ngIf="busquedaAvanzada.depDestino" (click)="clearField('depDestino')"></button>
+              <input pInputText type="text" id="dependencia" [value]="busquedaAvanzada.depDestino?.nombre || ''"
+                readonly>
+              <button class="bt-shearch" pButton pRipple (click)="showTreeDependence()" icon="pi pi-search"
+                class="bt-shearch"></button>
+            </div>
+            <app-tree-dependence *ngIf="treeDependence" (dependence)="dependenceSelected($event)"
+              (close)="hiddenTreeDependence()"></app-tree-dependence>
+          </div>
+
+          <!-- Elabora -->
+          <div class="form-group-vertical">
+            <label for="elabora">Usuario Que Elaboró El Documento</label>
+            <div class="p-input">
+              <button pButton icon="pi pi-times" class="p-button-danger" *ngIf="busquedaAvanzada.elabora"
+                (click)="clearField('elabora')"></button>
+              <input pInputText type="text" id="elabora" [value]="busquedaAvanzada.elabora?.nombre || ''" readonly>
+              <button class="bt-shearch" pButton pRipple (click)="showModalUser('usuarioElabora')"
+                icon="pi pi-search"></button>
+            </div>
+          </div>
+        </div>
+      </p-card>
+
+      <p-card class="card-tabla">
+
+        <!-- START OF TABLE -->
+        <p-table #dt1 dataKey="id" [value]="procesoInstanciaModel" styleClass="p-datatable-gridlines"
+          [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10"
+          columnResizeMode="expand" [showCurrentPageReport]="true" responsiveLayout="scroll"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+          [rowsPerPageOptions]="[10,25,50]" [globalFilterFields]="[
+                  'documento.cuando', 'documento.asunto', 'documento.radicado',
+                  'documento.usuarioCrea.dependencia.nombre', 'documento.elabora.nombre',
+                  'documento.plazo', 'procesoEstado.nombre']">
+
+          <ng-template pTemplate="caption">
+            <div class="flex" style="text-align: left;">
+              <i class="pi pi-search icon-search"></i>
+              <input pInputText type="text" class="input-search"
+                (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">FECHA ÚLTIMA
+                MODIFICACIÓN</th>
+              <th pResizableColumn style="flex-basis:15%; white-space: collapse" class="th-class">ASUNTO</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">DEPENDENCIA
+                DE
+                ORIGEN</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">DEPENDENCIA
+                DE
+                DESTINO</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">ESTADO</th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">ASIGNADO
+              </th>
+              <th pResizableColumn style="flex-basis:10%; white-space: collapse" class="th-class">ELABORA</th>
+              <th pResizableColumn style="flex-basis:8%; white-space: collapse" class="th-class">
+                CLASIFICACIÓN</th>
+              <th pResizableColumn style="flex-basis:8%; white-space: collapse" class="th-class">RADICADO</th>
+              <th pResizableColumn style="flex-basis:14%; white-space: collapse" class="th-class">ACCIÓN</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-process>
+            <tr>
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">{{
+                process.documento.cuandoMod |
+                date: 'yyyy-MM-dd hh:mm a' }}</td>
+              <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+                <a class="asunto-style"(click)="view(process)"> 
+                  <b> {{ process.documento.asunto??'' }}</b></a></td>
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                {{process.documento.dependenciaElabora.nombre??'SIN DEPENDENCIA'
+                }}</td>
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                {{process.documento.dependenciaDestino?process.documento.dependenciaDestino.nombre:'SIN DEPENDENCIA'
+                }}</td>
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">{{
+                process.procesoEstado.nombre??'SIN ESTADO' }}</td>
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                {{ process.usuarioAsignado?.grado?.sigla ?? 'SIN GRADO' }}.
+                {{ process.usuarioAsignado?.nombre ?? 'SIN NOMBRE' }}</td>
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">{{
+                process.documento.elabora.grado.sigla ?? 'SIN GRADO' }}.
+                {{ process.documento.elabora.nombre ?? 'SIN NOMBRE' }}</td>
+              <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                {{process.documento.clasificacion.nombre ?? 'SIN CLASIFICACIÓN'}}</td>
+              <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                {{ process.documento.radicado ?? 'SIN RADICADO' }}</td>
+              <td style="flex-basis:14%; white-space: collapse" class="tr-class">
+                <app-historial [instanceProcess]="process" [buttonOnly]="true"></app-historial>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+        <!-- END OF TABLE FOR TRAYS -->
+      </p-card>
+    </div>
+  </div>
+</div>
+
+<p-dialog header="Buscar usuario" [(visible)]="displayModalUser" [modal]="true" [style]="{width: '60vw'}"
+  [draggable]="false" [resizable]="false" [closeOnEscape]="false">
+
+
+  <p-table #dt2 dataKey="id" [value]="userModel" [(selection)]="userSelected" styleClass="p-datatable-gridlines"
+    [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" columnResizeMode="expand"
+    [showCurrentPageReport]="true" responsiveLayout="scroll" [paginator]="true" [rows]="5"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" [globalFilterFields]="[
+                'username', 'nombre', 'grado.nombre', 'clasificacion.nombre']">
+
+    <ng-template pTemplate="caption">
+      <div class="flex" style="text-align: center;">
+        <input pInputText type="text" class="input-search"
+          (input)="dt2.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+        <i class="pi pi-search icon-search"></i>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pResizableColumn style="flex-basis:5%;" class="th-class">ACCION</th>
+        <th pResizableColumn style="flex-basis:15%;" class="th-class">USUARIO</th>
+        <th pResizableColumn style="flex-basis:35%;" class="th-class">NOMBRE</th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-user>
+      <tr>
+        <td style="flex-basis:5%; white-space: collapse" class="tr-class">
+          <p-tableRadioButton name="selectedUser" [inputId]="user.id" [value]="user">
+          </p-tableRadioButton>
+        </td>
+        <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+          <label [for]="user.id">{{ user.username }}</label>
+        </td>
+        <td style="flex-basis:35%; white-space: collapse" class="tr-class">
+          <label [for]="user.id">{{ user.nombre }}</label>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5">No Se Encontraron Registros.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <ng-template pTemplate="footer">
+    <p-button icon="pi pi-check" (click)="userSelectedModal(userSelected)" label="Seleccionar"
+      styleClass="p-button-outlined"></p-button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog header="OBSERVACIONES DEL DOCUMENTO" [(visible)]="displayModalObservations" [modal]="true"
+  [style]="{width: '60vw'}" [draggable]="false" [resizable]="false" [closeOnEscape]="false">
+
+  <div class="p-input" *ngFor="let document of observations">
+    <p>
+      <strong>{{ document.usuGra ?? "" }}. {{ document.usuNom }}</strong>
+      {{ document.docObsCua | date: 'yyyy-MM-dd hh:mm a' }}
+    </p>
+    <p>{{ document.docObs }}</p>
+  </div>
+</p-dialog>

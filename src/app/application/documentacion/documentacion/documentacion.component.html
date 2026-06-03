@@ -1,0 +1,54 @@
+<app-spinner *ngIf="spinner"></app-spinner>
+<div class="container-body">
+
+  <div class="container-fluid" id="masterdiv">
+    <div class="row cus-root-container">
+      <div class="custom-container">
+
+        <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+          rejectButtonStyleClass="p-button-raised p-button-danger"
+          acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+          acceptLabel="Si"></p-confirmDialog>
+        <p-toast></p-toast>
+
+        <div class="pt-4 pb-3" style="text-align: center;">
+          <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+
+          <p>
+            Aquí encontrarás toda la información necesaria para comprender cómo utilizar la aplicación.
+          </p>
+
+        </div>
+
+        <p-accordion [activeIndex]="0">
+
+          <div *ngFor="let recurso of recursosMultimedia" class="accordion">
+            <p-accordionTab (click)="open(recurso)">
+
+              <ng-template pTemplate="header">
+                <div class="flex align-items-center">
+                  <i class="pi pi-file mr-2"></i>
+                  <span class="vertical-align-middle">{{recurso.nombre ?? "Nombre"}} - {{recurso.descripcion
+                    ??"Descripción"}}</span>
+                </div>
+              </ng-template>
+
+              <ng-template pTemplate="content">
+                <p class="m-0" style="height: 70vh;">
+                  <!-- Visualizador PDF -->
+                  <iframe *ngIf="recurso.safeUrl && recurso.path" [src]="recurso.safeUrl" width="100%" height="100%"
+                    frameborder="0"></iframe>
+                  <!-- Visualizador PDF -->
+                </p>
+              </ng-template>
+
+            </p-accordionTab>
+          </div>
+
+        </p-accordion>
+
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,15 @@
+<div class="master-container mt-3">
+    <div class="row cols-3 m-0 text-center">
+        <div class="col mt-3 mb-3 ps-0 pe-1">
+            <input pInputText [(ngModel)]="userInput" class="form-control" id="captcha" type="text"
+                placeholder="Ingrese el captcha" maxlength="6" autocomplete="off" />
+        </div>
+        <div class="col mt-3 mb-3 ps-1 pe-1">
+            <canvas class="canvas-captcha" #captchaCanvas width="180" height="50"></canvas>
+        </div>
+        <div class="col-1 mt-3 mb-3 ps-1 pe-0" style="width: fit-content;">
+            <button pButton pRipple type="button" class="captcha-button p-button-raised p-button-success"
+                icon="pi pi-undo" (click)="generateCaptcha()"></button>
+        </div>
+    </div>
+</div>

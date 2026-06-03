@@ -1,0 +1,153 @@
+<app-spinner *ngIf="spinner"></app-spinner>
+<div class="container-body">
+
+  <div class="container-fluid" id="masterdiv">
+    <div class="row cus-root-container">
+      <div class="custom-container">
+
+        <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+          rejectButtonStyleClass="p-button-raised p-button-danger"
+          acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+          acceptLabel="Si"></p-confirmDialog>
+        <p-toast></p-toast>
+
+        <div class="pt-4 pb-3" style="text-align: center;">
+          <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+        </div>
+
+        <div>
+          <button pButton pRipple type="button" label="Crear Nuevo" class="p-button-raised" icon="pi pi-plus-circle"
+            (click)="create()"></button>
+        </div>
+
+        <p-table #dt1 dataKey="id" [value]="recursosMultimedia" styleClass="p-datatable-gridlines"
+          [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10"
+          columnResizeMode="expand" [showCurrentPageReport]="true" responsiveLayout="scroll" [loading]="spinner"
+          currentPageReportTemplate="Mostrando {first} A {last} De {totalRecords} Registros"
+          [rowsPerPageOptions]="[10,25,50]" [globalFilterFields]="['nombre', 'descripcion']">
+
+          <ng-template pTemplate="caption">
+            <div class="flex" style="text-align: center;">
+              <input pInputText type="text" class="input-search"
+                (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+              <i class="pi pi-search icon-search"></i>
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate="paginatorleft">
+            <p-button icon="pi pi-refresh" (onClick)="loadData()"></p-button>
+          </ng-template>
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th pResizableColumn style="flex-basis:17%;" class="th-class">NOMBRE</th>
+              <th pResizableColumn style="flex-basis:17%;" class="th-class">DESCRIPCIÓN</th>
+              <th pResizableColumn style="flex-basis:12%;" class="th-class">ESTADO</th>
+              <th pResizableColumn style="flex-basis:8%;" class="th-class">ACCIÓN</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-recursoMultimedia>
+            <tr>
+              <td style="flex-basis:17%; white-space: collapse" class="tr-class">
+                {{ recursoMultimedia.nombre??"SIN NOMBRE" }}</td>
+
+              <td style="flex-basis:17%; white-space: collapse" class="tr-class">
+                {{ recursoMultimedia.descripcion??"SIN DESCRIPCIÓN" }}</td>
+
+              <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+              {{ recursoMultimedia.estado == 1 ? 'HABILITADO' : 'DESHABILITADO' }}</td>
+
+              <td style="flex-basis:8%; text-align: center; white-space: collapse" class="tr-class">
+                <div class="pe-2">
+                  <button pButton pRipple type="button" class="p-button-raised p-button-success" icon="pi pi-pencil"
+                    (click)="edit(recursoMultimedia)"></button>
+                </div>
+                <div class="pe-2">
+                  <button pButton pRipple type="button" class="p-button-raised p-button-danger" icon="pi pi-trash"
+                    (click)="delete(recursoMultimedia)"></button>
+                </div>
+              </td>
+
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<p-dialog header="{{textDialog}}" [(visible)]="showDialog" [modal]="true" [style]="{width: '50vw', height:'80vw'}"
+  [maximizable]="true" [draggable]="false" [resizable]="true">
+
+  <!-- Nombre -->
+  <div class="p-input">
+    <label for="float-input-nombre">Nombre</label><br>
+    <input type="text" id="float-input-nombre" aria-describedby="nombre-help" [style]="{'width':'100%'}" pInputText
+      [(ngModel)]="recursoMultimedia.nombre" style="text-transform: uppercase;" /><br>
+    <small id="nombre-help">Nombre Del Recurso Multimedia.</small>
+  </div>
+  <div class="help-text" *ngIf="recursoMultimedia.nombre == null">(Este Campo Es Obligatorio)</div>
+  <p-divider layout="horizontal"></p-divider>
+  <!-- Nombre -->
+
+  <!-- Descripcion -->
+  <div class="p-input">
+    <label for="float-input-sigla">Descripción</label><br>
+    <input type="text" id="float-input-sigla" aria-describedby="sigla-help" [style]="{'width':'100%'}" pInputText
+      [(ngModel)]="recursoMultimedia.descripcion" style="text-transform: uppercase;" /><br>
+    <small id="sigla-help">Descripción Del Recurso Multimedia.</small>
+  </div>
+  <div class="help-text" *ngIf="recursoMultimedia.descripcion == null">(Este Campo Es Obligatorio)</div>
+  <p-divider layout="horizontal"></p-divider>
+  <!-- Descripcion -->
+
+  <div class="p-input">
+    <label for="float-input-estado">Estado (Habilitado/Deshabilitado)</label><br>
+    <p-inputSwitch id="float-input-estado" aria-describedby="estado-help"
+      [(ngModel)]="recursoMultimedia.estado"></p-inputSwitch>
+  </div>
+  <p-divider layout="horizontal"></p-divider>
+
+  <!-- Archivo -->
+  <div class="p-input">
+    <label for="float-input-archivo">Archivo (.pdf)</label><br>
+    <input type="file" id="float-input-archivo" aria-describedby="archivo-help" (change)="onFileChange($event)" accept=".pdf, .PDF" />
+    <small id="archivo-help">(Máx: 200MB)</small>
+    <p-divider layout="horizontal"></p-divider>
+  </div>
+  <!-- Archivo -->
+
+  <!-- Visualizador PDF -->
+  <iframe #pdfIframe *ngIf="safeFileUrl && recursoMultimedia.path" [src]="safeFileUrl" width="100%" height="100%" frameborder="0"></iframe>
+  <!-- Visualizador PDF -->
+
+  <ng-template pTemplate="footer">
+    <p-button icon="pi pi-save" *ngIf="textDialog == 'Crear Recurso Multimedia'" (click)="save()" label="Guardar"
+      styleClass="p-button-outlined p-button-success"></p-button>
+    <p-button icon="pi pi-save" *ngIf="textDialog == 'Editar Recurso Multimedia'" (click)="update()" label="Actualizar"
+      styleClass="p-button-outlined p-button-success"></p-button>
+    <p-button icon="pi pi-times" (click)="showDialog=false" label="Cancelar"
+      styleClass="p-button-outlined p-button-danger"></p-button>
+  </ng-template>
+</p-dialog>
+
+
+
+<!-- START DIALOG FOR DELETE -->
+<p-dialog header="Confirmación" [(visible)]="displayModalCancelDocument" [modal]="true" [closable]="false">
+  <p>¿Está Seguro Que Desea Eliminar El Archivo: {{ recursoMultimedia.nombre }}?</p>
+  <p-footer>
+    <button pButton pRipple type="button" label="Si" class="p-button-raised p-button-success"
+      (click)="confirmCancelDocument()"></button>
+    <button pButton pRipple type="button" label="No" class="p-button-raised p-button-danger"
+      (click)="cancelCancelDocument()"></button>
+  </p-footer>
+</p-dialog>
+<!-- END DIALOG FOR DELETE -->

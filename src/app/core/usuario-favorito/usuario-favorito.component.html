@@ -1,0 +1,39 @@
+<div>
+  <h5><b>Usuarios Favoritos:</b></h5>
+  <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+    rejectButtonStyleClass="p-button-raised p-button-danger" acceptButtonStyleClass="p-button-raised p-button-info"
+    [closeOnEscape]="false" [closable]="false" acceptLabel="Si"></p-confirmDialog>
+  <p-toast></p-toast>
+
+  <div class="container-users" *ngIf="filteredUsers.length>0">
+    <p *ngIf="userSelected.id">Usuario Seleccionado: {{userSelected.grado ? userSelected.grado.sigla:
+      ''}}.{{userSelected.nombre}}</p>
+
+    <br><br>
+
+    <p-tree [value]="filteredUsers" styleClass="w-full md:w-[30rem]" [loading]="loading" [filter]="true"
+      filterPlaceholder="Buscar...">
+
+      <ng-template let-users pTemplate="default">
+        <p-radioButton [inputId]="users.data.id.toString()" name="{{users.data.nombre}}" [value]="users.data"
+          [(ngModel)]="userSelected" (ngModelChange)="onChange($event)"
+          [disabled]="(users.data.pathFirma == null && isFirma) || (!users.data.estado)"></p-radioButton>
+        <label [for]="users.data.id" [ngStyle]="{'color': users.data.estado ? 'black' : 'red'}">
+          {{users.data.grado.sigla}}.{{users.data.nombre}} -
+          {{users.data.clasificacion.nombre}} <strong *ngIf="users.data.pathFirma == null && isFirma" style="color: red;"> -
+            El Usuario No Cuenta Con Firma</strong>
+          <button pButton pRipple (click)="delete(users.data.id)" type="button" class="p-button-raised p-button-danger"
+            icon="pi pi-trash"></button>
+        </label>
+      </ng-template>
+    </p-tree>
+  </div>
+  <div *ngIf="filteredUsers.length==0">
+    <h2>No Tienes Usuarios Favoritos...</h2>
+  </div>
+
+
+  <!-- SPINNER -->
+  <app-spinner *ngIf="spinner"></app-spinner>
+  <!-- SPINNER -->
+</div>

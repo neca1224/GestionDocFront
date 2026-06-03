@@ -1,0 +1,15 @@
+.master-container {
+  background-color: transparent;
+}
+
+.canvas-captcha {
+  background-color: white;
+  border-radius: 5%;
+  border-color: transparent;
+}
+
+.captcha-button {
+  background-color: #3B6757 !important;
+  border-color: transparent;
+  border-radius: 8px !important;
+}

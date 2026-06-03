@@ -1,0 +1,38 @@
+<div class="container-body">
+  <div class="container-fluid" id="masterdiv">
+    <div class="row cus-root-container">
+      <div class="col-xs-12 p-10">
+        <div class="pt-4 pb-3" style="text-align: center;">
+          <p class="page-title">{{pageTitle}}</p>
+          <p>Las oficinas de gestión documental o quien haga sus veces, deben establecer los
+            criterios y controles para el seguimiento de la gestión y trámite de los documentos que se producen o
+            ingresan a la entidad y adoptar acciones para la
+            adecuada recepción, registro, vinculación a un trámite, distribución, con su
+            respectiva descripción (metadatos) que garanticen la disponibilidad,
+            recuperación y acceso para la consulta de los documentos durante todo el ciclo
+            vital, en relación con el sistema de gestión de documentos o sistema de gestión
+            de documentos electrónicos de archivo.
+          </p>
+        </div>
+
+        <div class="row process-grid">
+          <div
+            class="col-12 col-md-6 mb-4"
+            *ngFor="let process of filteredProcesses">
+            <p-card class="custom-card" (click)="documento(process)">
+              <div class="title-icon-container">
+                <i [class]="process.icono" class="icon-style me-2"></i>
+                <h3 class="mb-0">{{process.nombre}}</h3>
+              </div>
+              <p>{{process.descripcion}}</p>
+              <div class="redirect-container" (click)="documento(process)">
+                <span class="redirect">ir a {{process.nombre}}</span>
+                <i class="pi pi-arrow-circle-right icon-redirect"></i>
+              </div>
+            </p-card>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

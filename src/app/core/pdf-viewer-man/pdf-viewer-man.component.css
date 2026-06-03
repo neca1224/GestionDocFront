@@ -1,0 +1,52 @@
+.container-body {
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.pdf-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* --- GRID DE MARCAS DE AGUA --- */
+.watermark-layer {
+  position: absolute;
+  /* Top 53px para no tapar la barra de herramientas del visor */
+  top: 53px;
+  left: 0;
+  height: calc(100% - 53px);
+  width: 100%;
+
+  z-index: 10;
+  /* Encima del PDF */
+  pointer-events: none;
+  /* CRÍTICO: Permite interactuar con el PDF debajo */
+  overflow: hidden;
+
+  /* Configuración Grid */
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  /* 3 columnas */
+  grid-template-rows: repeat(auto-fill, 1fr);
+  /* Filas automáticas */
+  gap: 50px;
+  /* Espacio proporcional */
+  align-items: center;
+  justify-items: center;
+  padding: 20px;
+}
+
+.watermark-item {
+  color: rgba(128, 128, 128, 0.15);
+  /* Gris transparente */
+  font-size: 2rem;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+  white-space: nowrap;
+  user-select: none;
+  /* Puedes rotarlo si gustas, o dejarlo horizontal */
+  transform: rotate(0deg);
+}

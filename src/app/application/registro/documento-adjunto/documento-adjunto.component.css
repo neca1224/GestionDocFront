@@ -1,0 +1,41 @@
+.pdf-container {
+  position: relative;
+  width: 100%;
+  height: 80vh;
+}
+
+iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.watermark {
+  position: absolute;
+  font-size: 60px;
+  font-weight: bold;
+  color: rgba(255, 0, 0, 0.3); /* Color rojo con opacidad */
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform: rotate(-45deg);
+  pointer-events: none;
+  z-index: 10;
+  user-select: none;
+  opacity: 0.5; /* Opacidad ajustada para visibilidad */
+  white-space: nowrap;
+}
+
+/* Estilo para el overlay */
+.overlay {
+  position: absolute;
+  top: 0; /* Alineado con la parte superior */
+  right: 0; /* Alineado con la parte derecha */
+  width: 300px; /* Ancho suficiente para cubrir los botones */
+  height: 30px; /* Alto suficiente para cubrir los botones */
+  background-color: rgb(56 56 61); /* Fondo gris */
+  opacity: 1; /* Totalmente opaco */
+  pointer-events: auto; /* Asegura que el overlay no bloquea el iframe */
+  z-index: 10; /* Asegura que el overlay esté encima del contenido */
+}

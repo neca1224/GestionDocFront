@@ -1,0 +1,657 @@
+<div class="container-body">
+  <p-toast></p-toast>
+  <br><br>
+  <div class="container-max" *ngIf="isMin">
+    <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10,10]" layout="vertical">
+      <ng-template pTemplate>
+        <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10]" layout="horizontal">
+          <ng-template pTemplate>
+            <div class="col flex align-items-center justify-content-center container-form">
+              <div class="header mb-4 mt-2">
+                <h3>Numeración de Actos Administrativos</h3>
+              </div>
+
+              <!-- Contenedor para tablas de primera pantalla -->
+              <div *ngIf="!validateRadicado">
+                <!-- Asunto -->
+                <div class="p-input">
+                  <label for="float-input-asunto">Asunto</label><br>
+                  <input class="full-width-input" type="text" id="float-input-asunto" [required]="true"
+                    aria-describedby="asunto-help" pInputText [(ngModel)]="documento.asunto"
+                    (ngModelChange)="onInputChange($event)" [maxLength]="250" [style]="{'width':'90%'}" /><br>
+                  <small id="asunto-help">
+                    El Asunto Del Documento Es Un Texto Corto Que Describe El Documento Preferiblemente De Manera Única.</small>
+                </div>
+                <!-- Asunto -->
+                <div class="help-text" *ngIf="documento.asunto == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Descripcion -->
+                <div class="p-input">
+                  <label for="float-input-trd">Descripción</label>
+                  <br>
+                  <textarea [style]="{'width':'90%'}" (ngModelChange)="onInputChange($event)" [maxLength]="250" [rows]="3" [required]="true" [(ngModel)]="documento.descripcion"
+                    pInputTextarea></textarea>
+                  <br>
+                  <small id="trd-help">Describa Brevemente El Documento.</small>
+                </div>
+                <!-- Descripcion -->
+                <div class="help-text" *ngIf="documento.descripcion == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Departamento Suscripcion -->
+                <div class="p-input">
+                  <label for="float-input-departament">Departamento Donde Se Recibio El Documento</label><br>
+
+                  <p-dropdown id="float-input-departament" [options]="departmentModel"
+                    [virtualScroll]="true" [itemSize]="20" aria-describedby="departament-help"
+                    (onChange)="onDepartmentChange($event)" optionLabel="nombre"
+                    [(ngModel)]="departmentSelected" [filter]="true" [autoDisplayFirst]="false"
+                    placeholder="Seleccione Un Departamento..." [style]="{'width':'90%'}"></p-dropdown>
+                  <br>
+                  <small id="departament-help">
+                    Determina El Departamento Donde Se Llevó A Cabo La Actividad Que Motivo La Elaboración Del Documento.</small>
+                </div>
+                <!-- Departamento Suscripcion -->
+                <div class="help-text" *ngIf="departmentSelected?.id == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Municipio Suscripcion -->
+                <div *ngIf="departmentSelected?.id" class="p-input">
+                  <label for="float-input-municipality">Municipio Donde Se Recibio El Documento</label>
+                  <br>
+                  <p-dropdown class="full-width-input" id="float-input-munipality" [options]="municipalityModel"
+                    [virtualScroll]="true" [itemSize]="20" aria-describedby="municipality-help"
+                    (onChange)="onMunipalityChange($event)" optionLabel="nombre"
+                    [(ngModel)]="municipalitySelected" [filter]="true" [autoDisplayFirst]="false"
+                    placeholder="Seleccione Un Municipio..." [style]="{'width':'90%'}"></p-dropdown>
+                  <br>
+                  <small id="municipality-help">
+                    Determina El Municipio Donde Se Llevó A Cabo La Actividad Quemotivo La Elaboración Del Documento.</small>
+                  <div class="help-text" *ngIf="municipalitySelected?.id == null">(Este Campo Es Obligatorio)</div>
+                  <p-divider layout="horizontal"></p-divider>
+                </div>
+                <!-- Municipio Suscripcion -->
+
+                <!-- Fecha Suscripción -->
+                <div class="p-input">
+                  <label for="float-input-date-suscription">Fecha De Suscripción</label>
+                  <br>
+                  <p-calendar [(ngModel)]="documento.fechaSuscripcion" (ngModelChange)="onInputChange($event)"
+                    [minDate]="minDateCurrent" [required]="true" [maxDate]="maxDateCurrent" [readonlyInput]="true"
+                    placeholder="Seleccione Una Fecha..."
+                    id="float-input-date-suscription" aria-describedby="date-suscription-help" [showTime]="true"
+                    hourFormat="24" [style]="{'width':'90%'}"></p-calendar>
+                    <!-- Cambiar por  -->
+
+                  <br>
+                  <small id="date-suscription-help">
+                    Determina La Fecha Donde Se Llevó A Cabo La Actividad Que Motivo La Elaboración Del Acta.</small>
+                </div>
+                <!-- Fecha Suscripción -->
+                <div class="help-text" *ngIf="documento.fechaSuscripcion == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Clasificacion -->
+                <div class="p-input">
+                  <label for="float-input-clasificacion">Nivel De Clasificación</label>
+                  <br>
+                  <p-dropdown id="float-input-clasificacion" [ngModel]="documento.clasificacion"
+                    [options]="classificationModel" appendTo="body" (ngModelChange)="onClasificacionChange($event)"
+                    placeholder="Seleccione Un Nivel De Clasificación..."
+                    [group]="true" [showClear]="true" [style]="{'width':'90%'}">
+                    <ng-template let-classification pTemplate="group">
+                      <div class="flex align-items-center">
+                        <span>{{classification.label}}</span>
+                      </div>
+                    </ng-template>
+                  </p-dropdown>
+                  <br>
+                  <small id="clasificacion-help">
+                    Establecer El Nivel De Clasificación Del Documento.</small>
+                </div>
+                <!-- Clasificacion -->
+                <div class="help-text" *ngIf="documento.clasificacion == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Cargos del usuario -->
+                <div class="p-input">
+                  <label for="float-input-cargos">Cargos Del Usuario</label>
+                  <br>
+                  <p-dropdown id="float-input-cargos" aria-describedby="cargos-help"
+                    [virtualScroll]="true" [itemSize]="2" (ngModelChange)="onCargoChange($event)"
+                    [options]="positionModel" [ngModel]="documento.cargoElabora"
+                    optionLabel="nombre" [autoDisplayFirst]="false"
+                    placeholder="Seleccione Un Cargo..."
+                    [style]="{'width':'90%'}"></p-dropdown>
+                  <br>
+                  <small id="cargos-help">Establecer El Cargo Con El Cual Se Creará El Documento.</small>
+                </div>
+                <div class="help-text" *ngIf="documento.cargoElabora == null">(Este Campo Es Obligatorio)</div>
+                <!-- Cargos del usuario -->
+
+
+              </div>
+              <!-- Contenedor para tablas de primera pantalla -->
+
+              <!-- Contenedor para tablas de segunda pantalla -->
+              <div *ngIf="validateRadicado" style="width: 100% !important">
+
+                <div class="p-input" *ngIf="showTrd">
+                  <label for="float-input-trd">Tabla De Retención Documental</label><br>
+                  <input id="float-input-trd" aria-describedby="trd-help" *ngIf="documento.trd" type="text"
+                    class="full-width-select-modal" pInputText [required]="true" [(ngModel)]="documento.trd.nombre"
+                    readonly>
+                  <p-button (click)="showTreeTrd()" [hidden]="instanceProcess.procesoEstado.indicativo == '7DF'">Seleccionar</p-button><br>
+                  <small id="trd-help">
+                    Seleccione La Tabla De Retención Documental A La Que Pertenece El Documento.</small>
+                </div>
+                <app-tree-trd *ngIf="treeTrd" (trd)="trdSelected($event)" (close)="hiddenTreeTrd()"></app-tree-trd>
+                <!-- Trds -->
+                <div class="help-text" *ngIf="documento.trd == null && showTrd">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal" *ngIf="showTrd"></p-divider>
+
+                <!-- Tabla de informacion del documento -->
+                <p-table #dt1 dataKey="id" [value]="documentModel" styleClass="p-datatable-gridlines"
+                  [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [rows]="10"
+                  columnResizeMode="expand" responsiveLayout="scroll">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Información Del Documento</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-documento>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Radicado</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.radicado ? documento.radicado: '' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Asunto</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.asunto ? documento.asunto: '' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Descripción</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.descripcion ? documento.descripcion: '' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Lugar De Suscripción</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.lugarSuscripcion ? documento.lugarSuscripcion.nombre: '' }}
+                        -
+                        {{ documento.lugarSuscripcion.departamento ?
+                        documento.lugarSuscripcion.departamento.nombre: '' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Fecha De Suscripción</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.fechaSuscripcion | date: 'yyyy-MM-dd hh:mm a' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Nivel De Clasificación</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.clasificacion ? documento.clasificacion.nombre: '' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Trd</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.trd ? documento.trd.nombre: '' }}</td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+                <!-- Tabla de informacion del documento -->
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Tabla de usuarios que participaron -->
+                <p-table #dt2 dataKey="id" [value]="userParticipateModel" styleClass="p-datatable-gridlines"
+                  [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [rows]="10"
+                  columnResizeMode="expand" responsiveLayout="scroll">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Usuarios Que Participaron</th>
+                    </tr>
+                    <tr>
+                      <th pResizableColumn style="flex-basis:5%;" class="th-class">GRADO</th>
+                      <th pResizableColumn style="flex-basis:12%;" class="th-class">USUARIO</th>
+                      <th pResizableColumn style="flex-basis:6%;" class="th-class">CLASIFICACIÓN</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-participants>
+                    <tr>
+                      <td style="flex-basis:5%; white-space: collapse" class="tr-class">
+                        {{ participants.usuarioParticipa.grado ?
+                        participants.usuarioParticipa.grado.nombre: 'SIN GRADO' }}</td>
+                      <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                        {{ participants.usuarioParticipa.nombre ?
+                        participants.usuarioParticipa.nombre: '' }}</td>
+                      <td style="flex-basis:6%; white-space: collapse" class="tr-class">
+                        {{ participants.usuarioParticipa.clasificacion ?
+                        participants.usuarioParticipa.clasificacion.nombre: '' }}</td>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="emptymessage">
+                    <tr>
+                      <td colspan="5">No Se Encontraron Registros.</td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+                <!-- Tabla de usuarios que participaron -->
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Documento -->
+                <div *ngIf="hideComponents">
+                  <div class="p-input">
+                    <label for="float-input-plantilla">Adjunte El Documento (.pdf)</label>
+                    <br>
+                    <div class="btn-group">
+                      <div class="file-select" id="float-input-plantilla">
+                        <input type="file" name="float-input-plantilla" aria-describedby="plantilla-help"
+                          (change)="onFileChange($event)" accept=".pdf" />
+                      </div>
+                      <small id="plantilla-help">(Máx: 200MB)</small>
+                    </div>
+                  </div>
+                  <p-divider layout="horizontal"></p-divider>
+                </div>
+                <!-- Documento -->
+              </div>
+              <!-- Contenedor para tablas de segunda pantalla -->
+
+              <!-- WebViewer -->
+              <div *ngIf="documento.path">
+                <app-pdf-viewer></app-pdf-viewer>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+
+              <!-- WebViewer -->
+
+              <!-- Boton de descarga -->
+              <div *ngIf="documento.path">
+                <p-button label="Descargar" styleClass="p-button-raised p-button-info" icon="pi pi-download"
+                  (onClick)="openModal()"></p-button>
+
+                <app-question-form *ngIf="isModalOpen" (formValid)="handleFormValid($event)"
+                  (formValues)="handleFormValues($event)" (closeModal)="closeModal()">
+                </app-question-form>
+              </div>
+              <!-- Boton de descarga -->
+
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate>
+            <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10,10]" layout="vertical">
+              <ng-template pTemplate *ngIf="instanceProcess.id">
+                <app-historial [instanceProcess]="instanceProcess"></app-historial>
+              </ng-template>
+
+              <ng-template pTemplate *ngIf="documento.id">
+                <div >
+                  <app-documento-adjunto [documento]="documento" [disabled]="disabledAdjuntos"></app-documento-adjunto>
+                </div>
+              </ng-template>
+
+              <ng-template pTemplate *ngIf="documento.sticker">
+                <div>
+                  <!-- Boton de descarga -->
+                  <p-button label="Descargar Sticker" styleClass="p-button-raised p-button-info" icon="pi pi-download"
+                    (onClick)="downloadSticker()"></p-button>
+                  <!-- Boton de descarga -->
+                  <app-pdf-viewer-sticker></app-pdf-viewer-sticker>
+                  <p-divider layout="horizontal"></p-divider>
+                </div>
+              </ng-template>
+            </p-splitter>
+          </ng-template>
+        </p-splitter>
+      </ng-template>
+      <ng-template pTemplate>
+        <app-workflow-button-manager [documentData]="selectedFile"
+          [extension]="documento.extension"></app-workflow-button-manager>
+      </ng-template>
+    </p-splitter>
+  </div>
+  <div class="container-max" *ngIf="!isMin">
+    <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10,10]" layout="vertical">
+      <ng-template pTemplate>
+        <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10]" layout="horizontal">
+          <ng-template pTemplate>
+            <div class="col flex align-items-center justify-content-center container-form">
+              <div class="header mb-4 mt-2">
+                <h3>Numeración de Actos Administrativos</h3>
+              </div>
+
+              <!-- Contenedor para tablas de primera pantalla -->
+              <div *ngIf="!validateRadicado">
+
+                <!-- Asunto -->
+                <div class="p-input">
+                  <label for="float-input-asunto">Asunto</label><br>
+                  <input class="full-width-input" type="text" id="float-input-asunto" [required]="true"
+                    aria-describedby="asunto-help" pInputText [(ngModel)]="documento.asunto"
+                    (ngModelChange)="onInputChange($event)" [maxLength]="250" [style]="{'width':'90%'}" /><br>
+                  <small id="asunto-help">
+                    El Asunto Del Documento Es Un Texto Corto Que Describe El Documento Preferiblemente De Manera Única.</small>
+                </div>
+                <!-- Asunto -->
+                <div class="help-text" *ngIf="documento.asunto == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Descripcion -->
+                <div class="p-input">
+                  <label for="float-input-trd">Descripción</label>
+                  <br>
+                  <textarea [style]="{'width':'90%'}" (ngModelChange)="onInputChange($event)" [maxLength]="250" [rows]="3" [required]="true" [(ngModel)]="documento.descripcion"
+                    pInputTextarea></textarea>
+                  <br>
+                  <small id="trd-help">Describa Brevemente El Documento.</small>
+                </div>
+                <!-- Descripcion -->
+                <div class="help-text" *ngIf="documento.descripcion == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Departamento Suscripcion -->
+                <div class="p-input">
+                  <label for="float-input-departament">Departamento Donde Se Recibio El Documento</label><br>
+
+                  <p-dropdown id="float-input-departament" [options]="departmentModel"
+                    [virtualScroll]="true" [itemSize]="20" aria-describedby="departament-help"
+                    (onChange)="onDepartmentChange($event)" optionLabel="nombre"
+                    [(ngModel)]="departmentSelected" [filter]="true" [autoDisplayFirst]="false"
+                    placeholder="Seleccione Un Departamento..." [style]="{'width':'90%'}"></p-dropdown>
+                  <br>
+                  <small id="departament-help">
+                    Determina El Departamento Donde Se Llevó A Cabo La Actividad Que Motivo La Elaboración Del Documento.</small>
+                </div>
+                <!-- Departamento Suscripcion -->
+                <div class="help-text" *ngIf="departmentSelected?.id == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Municipio Suscripcion -->
+                <div *ngIf="departmentSelected?.id" class="p-input">
+                  <label for="float-input-municipality">Municipio Donde Se Recibio El Documento</label>
+                  <br>
+                  <p-dropdown class="full-width-input" id="float-input-munipality" [options]="municipalityModel"
+                    [virtualScroll]="true" [itemSize]="20" aria-describedby="municipality-help"
+                    (onChange)="onMunipalityChange($event)" optionLabel="nombre"
+                    [(ngModel)]="municipalitySelected" [filter]="true" [autoDisplayFirst]="false"
+                    placeholder="Seleccione Un Municipio..." [style]="{'width':'90%'}"></p-dropdown>
+                  <br>
+                  <small id="municipality-help">
+                    Determina El Municipio Donde Se Llevó A Cabo La Actividad Quemotivo La Elaboración Del Documento.</small>
+                  <div class="help-text" *ngIf="municipalitySelected?.id == null">(Este Campo Es Obligatorio)</div>
+                  <p-divider layout="horizontal"></p-divider>
+                </div>
+                <!-- Municipio Suscripcion -->
+
+                <!-- Fecha Suscripción -->
+                <div class="p-input">
+                  <label for="float-input-date-suscription">Fecha De Suscripción</label>
+                  <br>
+                  <p-calendar [(ngModel)]="documento.fechaSuscripcion" (ngModelChange)="onInputChange($event)"
+                    [minDate]="minDateCurrent" [required]="true" [maxDate]="maxDateCurrent" [readonlyInput]="true"
+                    placeholder="Seleccione Una Fecha..."
+                    id="float-input-date-suscription" aria-describedby="date-suscription-help" [showTime]="true"
+                    hourFormat="24" [style]="{'width':'90%'}"></p-calendar>
+                    <!-- Cambiar por  -->
+
+                  <br>
+                  <small id="date-suscription-help">
+                    Determina La Fecha Donde Se Llevó A Cabo La Actividad Que Motivo La Elaboración Del Acta.</small>
+                </div>
+                <!-- Fecha Suscripción -->
+                <div class="help-text" *ngIf="documento.fechaSuscripcion == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Clasificacion -->
+                <div class="p-input">
+                  <label for="float-input-clasificacion">Nivel De Clasificación</label>
+                  <br>
+                  <p-dropdown id="float-input-clasificacion" [ngModel]="documento.clasificacion"
+                    [options]="classificationModel" appendTo="body" (ngModelChange)="onClasificacionChange($event)"
+                    placeholder="Seleccione Un Nivel De Clasificación..."
+                    [group]="true" [showClear]="true" [style]="{'width':'90%'}">
+                    <ng-template let-classification pTemplate="group">
+                      <div class="flex align-items-center">
+                        <span>{{classification.label}}</span>
+                      </div>
+                    </ng-template>
+                  </p-dropdown>
+                  <br>
+                  <small id="clasificacion-help">
+                    Establecer El Nivel De Clasificación Del Documento.</small>
+                </div>
+                <!-- Clasificacion -->
+                <div class="help-text" *ngIf="documento.clasificacion == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Cargos del usuario -->
+                <div class="p-input">
+                  <label for="float-input-cargos">Cargos Del Usuario</label>
+                  <br>
+                  <p-dropdown id="float-input-cargos" aria-describedby="cargos-help"
+                    [virtualScroll]="true" [itemSize]="2" (ngModelChange)="onCargoChange($event)"
+                    [options]="positionModel" [ngModel]="documento.cargoElabora"
+                    optionLabel="nombre" [autoDisplayFirst]="false"
+                    placeholder="Seleccione Un Cargo..."
+                    [style]="{'width':'90%'}"></p-dropdown>
+                  <br>
+                  <small id="cargos-help">Establecer El Cargo Con El Cual Se Creará El Documento.</small>
+                </div>
+                <div class="help-text" *ngIf="documento.cargoElabora == null">(Este Campo Es Obligatorio)</div>
+                <!-- Cargos del usuario -->
+
+
+              </div>
+              <!-- Contenedor para tablas de primera pantalla -->
+
+              <!-- Contenedor para tablas de segunda pantalla -->
+              <div *ngIf="validateRadicado" style="width: 100% !important">
+                <div class="p-input" *ngIf="showTrd">
+                  <label for="float-input-trd">Tabla De Retención Documental</label><br>
+                  <input id="float-input-trd" aria-describedby="trd-help" *ngIf="documento.trd" type="text"
+                    class="full-width-select-modal" pInputText [required]="true" [(ngModel)]="documento.trd.nombre"
+                    readonly [disabled]="hideComponents">
+                  <p-button (click)="showTreeTrd()" [hidden]="instanceProcess.procesoEstado.indicativo == '7DF'">Seleccionar</p-button><br>
+                  <small id="trd-help">
+                    Seleccione La Tabla De Retención Documental A La Que Pertenece El Documento.</small>
+                </div>
+                <app-tree-trd *ngIf="treeTrd" (trd)="trdSelected($event)" (close)="hiddenTreeTrd()"></app-tree-trd>
+                <!-- Trds -->
+                <div class="help-text" *ngIf="documento.trd == null && showTrd">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal" *ngIf="showTrd"></p-divider>
+
+                <!-- Tabla de informacion del documento -->
+                <p-table #dt1 dataKey="id" [value]="documentModel" styleClass="p-datatable-gridlines"
+                  [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [rows]="10"
+                  columnResizeMode="expand" responsiveLayout="scroll">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Información Del Documento</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-documento>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Radicado</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.radicado ? documento.radicado: '' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Asunto</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.asunto ? documento.asunto: '' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Descripción</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.descripcion ? documento.descripcion: '' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Lugar De Suscripción</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.lugarSuscripcion ? documento.lugarSuscripcion.nombre: '' }}
+                        -
+                        {{ documento.lugarSuscripcion.departamento ?
+                        documento.lugarSuscripcion.departamento.nombre: '' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Fecha De Suscripción</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.fechaSuscripcion | date: 'yyyy-MM-dd hh:mm a' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Nivel De Clasificación</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.clasificacion ? documento.clasificacion.nombre: '' }}</td>
+                    </tr>
+                    <tr>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        <strong>Trd</strong>
+                      </td>
+                      <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                        {{ documento.trd ? documento.trd.nombre: '' }}</td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+                <!-- Tabla de informacion del documento -->
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Tabla de usuarios que participaron -->
+                <p-table #dt2 dataKey="id" [value]="userParticipateModel" styleClass="p-datatable-gridlines"
+                  [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [rows]="10"
+                  columnResizeMode="expand" responsiveLayout="scroll">
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th>Usuarios Que Participaron</th>
+                    </tr>
+                    <tr>
+                      <th pResizableColumn style="flex-basis:5%;" class="th-class">GRADO</th>
+                      <th pResizableColumn style="flex-basis:12%;" class="th-class">USUARIO</th>
+                      <th pResizableColumn style="flex-basis:6%;" class="th-class">CLASIFICACIÓN</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-participants>
+                    <tr>
+                      <td style="flex-basis:5%; white-space: collapse" class="tr-class">
+                        {{ participants.usuarioParticipa.grado ?
+                        participants.usuarioParticipa.grado.nombre: 'SIN GRADO' }}</td>
+                      <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                        {{ participants.usuarioParticipa.nombre ?
+                        participants.usuarioParticipa.nombre: '' }}</td>
+                      <td style="flex-basis:6%; white-space: collapse" class="tr-class">
+                        {{ participants.usuarioParticipa.clasificacion ?
+                        participants.usuarioParticipa.clasificacion.nombre: '' }}</td>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="emptymessage">
+                    <tr>
+                      <td colspan="5">No Se Encontraron Registros.</td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+                <!-- Tabla de usuarios que participaron -->
+                <p-divider layout="horizontal"></p-divider>
+
+                <!-- Documento -->
+                <div *ngIf="hideComponents">
+                  <div class="p-input">
+                    <label for="float-input-plantilla">Adjunte El Documento (.pdf)</label>
+                    <br>
+                    <div class="btn-group">
+                      <div class="file-select" id="float-input-plantilla">
+                        <input type="file" name="float-input-plantilla" aria-describedby="plantilla-help"
+                          (change)="onFileChange($event)" accept=".pdf" />
+                      </div>
+                      <small id="plantilla-help">(Máx: 200MB)</small>
+                    </div>
+                  </div>
+                  <p-divider layout="horizontal"></p-divider>
+                </div>
+                <!-- Documento -->
+              </div>
+              <!-- Contenedor para tablas de segunda pantalla -->
+
+              <!-- WebViewer -->
+              <div *ngIf="documento.path">
+                <app-pdf-viewer></app-pdf-viewer>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+
+              <!-- WebViewer -->
+
+              <!-- Boton de descarga -->
+              <div *ngIf="documento.path">
+                <p-button label="Descargar" styleClass="p-button-raised p-button-info" icon="pi pi-download"
+                  (onClick)="openModal()"></p-button>
+
+                <app-question-form *ngIf="isModalOpen" (formValid)="handleFormValid($event)"
+                  (formValues)="handleFormValues($event)" (closeModal)="closeModal()">
+                </app-question-form>
+              </div>
+              <!-- Boton de descarga -->
+
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate>
+            <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10,10]" layout="vertical">
+              <ng-template pTemplate *ngIf="instanceProcess.id">
+                <app-historial [instanceProcess]="instanceProcess"></app-historial>
+              </ng-template>
+
+              <ng-template pTemplate *ngIf="documento.id">
+                <div >
+                  <app-documento-adjunto [documento]="documento" [disabled]="disabledAdjuntos"></app-documento-adjunto>
+                </div>
+              </ng-template>
+
+              <ng-template pTemplate *ngIf="documento.sticker">
+                <div>
+                  <!-- Boton de descarga -->
+                  <p-button label="Descargar Sticker" styleClass="p-button-raised p-button-info" icon="pi pi-download"
+                    (onClick)="downloadSticker()"></p-button>
+                  <!-- Boton de descarga -->
+                  <app-pdf-viewer-sticker></app-pdf-viewer-sticker>
+                  <p-divider layout="horizontal"></p-divider>
+                </div>
+              </ng-template>
+            </p-splitter>
+          </ng-template>
+        </p-splitter>
+      </ng-template>
+      <ng-template pTemplate>
+        <app-workflow-button-manager [documentData]="selectedFile"
+          [extension]="documento.extension"></app-workflow-button-manager>
+      </ng-template>
+    </p-splitter>
+  </div>
+
+</div>

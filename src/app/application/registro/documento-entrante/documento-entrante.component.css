@@ -1,0 +1,119 @@
+.container-body {
+  background-image: url("../../../../assets/img/background-sigde/background-white.jpeg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  padding-left: 1%;
+  width: 99.6%;
+  height: max-content;
+}
+
+.header{
+  text-align: center;
+}
+
+.dependence-container{
+  border: 1px solid;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+  height: 25px;
+  padding: 0px 40px 0px 40px;
+}
+
+.button-dependence{
+  width: max-content;
+  height: 25px;
+  padding: 0px 40px 0px 40px;
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+  border: 1px solid black;
+}
+
+.trd-container{
+  border: 1px solid;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+  height: 25px;
+  padding: 0px 40px 0px 40px;
+}
+
+.button-trd{
+  width: max-content;
+  height: 25px;
+  padding: 0px 40px 0px 40px;
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+  border: 1px solid black;
+}
+
+.container-form{
+  padding: 20px 20px 20px 20px;
+}
+
+.full-width-select-modal {
+  width: 80%;
+}
+
+.full-width-input {
+  width: 90%;
+}
+
+:host ::ng-deep .p-table {
+  width: 90%;
+}
+
+/* ::ng-deep .p-splitter-panel {
+  flex-basis: auto !important;
+} */
+
+.th-class {
+    background-color: rgb(215, 218, 221) !important;
+    font-size: small;
+}
+
+.tr-class {
+    background-color: transparent !important;
+    font-size: small;
+}
+
+.table-styles {
+    background-color: red !important;
+}
+
+.icon-search {
+  position: relative;
+  margin-left: -2%;
+  color: rgb(187, 191, 194);
+}
+
+.input-search {
+  width: 30%;
+  border-radius: 20px;
+  padding-left: 20px;
+  height: 40px;
+  font-size: small;
+  border: 1px solid rgb(187, 191, 194);
+}
+
+input::file-selector-button {
+  font-weight: bold;
+  background-color: #3B82F6;
+  padding: 0.5em;
+  color: white;
+  border: 1px solid transparent;
+  padding: 10px 20px 10px 20px;
+  border-radius: 5px;
+}
+
+.help-text {
+  color: red;
+  font-weight: bold;
+  font-style: italic;
+  font-size: small;
+}
+
+.help-text-optional {
+  color: black;
+  font-weight: bold;
+  font-style: italic;
+  font-size: small;
+}

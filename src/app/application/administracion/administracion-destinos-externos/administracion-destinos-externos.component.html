@@ -1,0 +1,189 @@
+<app-spinner *ngIf="spinner"></app-spinner>
+<div class="container-body">
+
+  <div class="container-fluid" id="masterdiv">
+    <div class="row cus-root-container">
+      <div class="custom-container">
+
+        <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+          rejectButtonStyleClass="p-button-raised p-button-danger"
+          acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+          acceptLabel="Si"></p-confirmDialog>
+        <p-toast></p-toast>
+
+        <div class="pt-4 pb-3" style="text-align: center;">
+          <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+        </div>
+
+        <div>
+          <button pButton pRipple type="button" label="Crear Nuevo" class="p-button-raised" icon="pi pi-plus-circle"
+            (click)="create()"></button>
+        </div>
+
+        <p-table #dt1 dataKey="id" [value]="externalDestinations" styleClass="p-datatable-gridlines"
+          [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10"
+          columnResizeMode="expand" [showCurrentPageReport]="true" responsiveLayout="scroll" [loading]="spinner"
+          currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+          [rowsPerPageOptions]="[10,25,50]" [globalFilterFields]="['nombre', 'sigla', 'direccion', 'usuarioCrea']">
+
+          <ng-template pTemplate="caption">
+            <div class="flex" style="text-align: center;">
+              <input pInputText type="text" class="input-search"
+                (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+              <i class="pi pi-search icon-search"></i>
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate="paginatorleft">
+            <p-button icon="pi pi-refresh" (onClick)="loadData()"></p-button>
+          </ng-template>
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th pResizableColumn style="flex-basis:17%;" class="th-class">NOMBRE</th>
+              <th pResizableColumn style="flex-basis:17%;" class="th-class">SIGLA</th>
+              <th pResizableColumn style="flex-basis:12%;" class="th-class">MUNICIPIO</th>
+              <th pResizableColumn style="flex-basis:8%;" class="th-class">DIRECCIÓN</th>
+              <th pResizableColumn style="flex-basis:12%;" class="th-class">TIPO</th>
+              <th pResizableColumn style="flex-basis:12%;" class="th-class">ESTADO</th>
+              <th pResizableColumn style="flex-basis:8%;" class="th-class">ACCIÓN</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-externalDestination>
+            <tr>
+              <td style="flex-basis:17%; white-space: collapse" class="tr-class">
+                {{ externalDestination.nombre??"SIN NOMBRE" }}</td>
+              <td style="flex-basis:17%; white-space: collapse" class="tr-class">
+                {{ externalDestination.sigla??"SIN SIGLA" }}</td>
+              <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                {{ externalDestination.municipio?externalDestination.municipio:"SIN MUNICIPIO" }}</td>
+              <td style="flex-basis:8%; white-space: collapse" class="tr-class">
+                {{ externalDestination.direccion??"SIN DIRECCIÓN" }}</td>
+              <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                {{ externalDestination.tipo?externalDestination.tipo:"SIN TIPO" }}</td>
+              <td style="flex-basis:12%; white-space: collapse" class="tr-class">
+                {{ externalDestination.estado == 1 ? 'HABILITADO' : 'DESHABILITADO' }}</td>
+              <td style="flex-basis:8%; text-align: center; white-space: collapse" class="tr-class">
+                <div class="pe-2">
+                  <button pButton pRipple type="button" class="p-button-raised p-button-success" icon="pi pi-pencil"
+                    (click)="edit(externalDestination)"></button>
+                  <button pButton pRipple (click)="delete(externalDestination)" type="button"
+                    class="p-button-raised p-button-danger" icon="pi pi-trash"></button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<p-dialog header="{{textDialog}}" [(visible)]="showDialog" [modal]="true" [style]="{width: '50vw', height:'80vw'}"
+  [maximizable]="true" [draggable]="false" [resizable]="true">
+
+  <!-- Nombre -->
+  <div class="p-input">
+    <label for="float-input-nombre">Nombre</label><br>
+    <input type="text" id="float-input-nombre" aria-describedby="nombre-help" [style]="{'width':'100%'}" pInputText
+      [(ngModel)]="externalDestinationView.nombre" style="text-transform: uppercase;" /><br>
+    <small id="nombre-help">Nombre Del Destino Externo.</small>
+  </div>
+  <div class="help-text" *ngIf="externalDestinationView.nombre == null">(Este Campo Es Obligatorio)</div>
+  <p-divider layout="horizontal"></p-divider>
+  <!-- Nombre -->
+
+  <!-- Sigla -->
+  <div class="p-input">
+    <label for="float-input-sigla">Sigla</label><br>
+    <input type="text" id="float-input-sigla" aria-describedby="sigla-help" [style]="{'width':'100%'}" pInputText
+      [(ngModel)]="externalDestinationView.sigla" style="text-transform: uppercase;" /><br>
+    <small id="sigla-help">Sigla Del Destino Externo.</small>
+  </div>
+  <div class="help-text" *ngIf="externalDestinationView.sigla == null">(Este Campo Es Obligatorio)</div>
+  <p-divider layout="horizontal"></p-divider>
+  <!-- Sigla -->
+
+  <!-- Tipo de destino externo -->
+  <div class="p-input">
+    <label for="float-input-tipo">Tipo</label><br>
+    <p-dropdown id="float-input-tipo" aria-describedby="tipo-help" [style]="{'width':'100%'}"
+      [options]="externalDestinationTypes" [(ngModel)]="externalDestinationView.tipoId" optionLabel="nombre"
+      [autoDisplayFirst]="false" optionValue="id" [virtualScroll]="true" [itemSize]="20"></p-dropdown><br>
+    <small id="tipo-help">Seleccione El Tipo De Destino Externo.</small>
+  </div>
+  <div class="help-text" *ngIf="externalDestinationView.tipoId == null">(Este Campo Es Obligatorio)</div>
+  <p-divider layout="horizontal"></p-divider>
+  <!-- Tipo de destino externo -->
+
+  <div class="p-input mt-4 pt-3">
+    <span class="p-float-label">
+      <p-dropdown id="dependence" [options]="departmentModel" (onChange)="onDepartmentChange($event)"
+        [style]="{'width':'100%'}" optionLabel="nombre" [(ngModel)]="departmentSelected.id" [autoDisplayFirst]="false"
+        [filter]="true" filterBy="nombre" appendTo="body" [virtualScroll]="true" [itemSize]="20"
+        optionValue="id"></p-dropdown>
+      <label for="dependence">Departamento</label>
+    </span>
+  </div>
+  <div class="help-text" *ngIf="departmentSelected?.id == null">(Este Campo Es Obligatorio)</div>
+  <p-divider layout="horizontal"></p-divider>
+
+  <div *ngIf="departmentSelected?.id" class="p-input mt-4 pt-3">
+    <span class="p-float-label">
+      <p-dropdown id="munipality" [options]="municipalityModel" (onChange)="onMunipalityChange($event)"
+        [style]="{'width':'100%'}" optionLabel="nombre" [(ngModel)]="municipalitySelected.id" [autoDisplayFirst]="false"
+        [filter]="true" filterBy="nombre" appendTo="body" [virtualScroll]="true" [itemSize]="20"
+        optionValue="id"></p-dropdown>
+      <label for="munipality">Municipio</label>
+    </span>
+    <div class="help-text" *ngIf="municipalitySelected.id == null">(Este Campo Es Obligatorio)</div>
+    <p-divider layout="horizontal"></p-divider>
+  </div>
+
+  <!-- Direccion -->
+  <div class="p-input">
+    <label for="float-input-direccion">Dirección</label><br>
+    <input type="text" id="float-input-direccion" aria-describedby="direccion-help" [style]="{'width':'100%'}"
+      pInputText [(ngModel)]="externalDestinationView.direccion" style="text-transform: uppercase;" /><br>
+    <small id="direccion-help">Dirección Del Destino Externo.</small>
+  </div>
+  <div class="help-text" *ngIf="externalDestinationView.direccion == null">(Este Campo Es Obligatorio)</div>
+  <p-divider layout="horizontal"></p-divider>
+  <!-- Direccion -->
+
+  <div class="p-input">
+    <label for="float-input-estado">Estado (Habilitado/Deshabilitado)</label><br>
+    <p-inputSwitch id="float-input-estado" aria-describedby="estado-help"
+      [(ngModel)]="externalDestinationView.estado"></p-inputSwitch>
+  </div>
+  <p-divider layout="horizontal"></p-divider>
+
+  <ng-template pTemplate="footer">
+    <p-button icon="pi pi-save" *ngIf="textDialog == 'Crear Destino Externo'" (click)="save()" label="Guardar"
+      styleClass="p-button-outlined p-button-success"></p-button>
+    <p-button icon="pi pi-save" *ngIf="textDialog == 'Editar Destino Externo'" (click)="update()" label="Actualizar"
+      styleClass="p-button-outlined p-button-success"></p-button>
+    <p-button icon="pi pi-times" (click)="showDialog=false" label="Cancelar"
+      styleClass="p-button-outlined p-button-danger"></p-button>
+  </ng-template>
+</p-dialog>
+
+
+<!-- START DIALOG FOR DELETE -->
+<p-dialog header="Confirmación" [(visible)]="displayModalDelete" [modal]="true" [closable]="false">
+  <p>¿Está Seguro Que Desea Eliminar El Destino Externo: {{ external.nombre }}?</p>
+  <p-footer>
+    <button pButton pRipple type="button" label="Si" class="p-button-outlined p-button-success" icon="pi pi-check"
+      (click)="confirmDelete()"></button>
+    <button pButton pRipple type="button" label="No" class="p-button-outlined p-button-danger" icon="pi pi-times"
+      (click)="cancelDelete()"></button>
+  </p-footer>
+</p-dialog>
+<!-- END DIALOG FOR DELETE -->

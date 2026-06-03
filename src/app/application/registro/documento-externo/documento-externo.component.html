@@ -1,0 +1,422 @@
+<div class="container-body">
+  <app-spinner *ngIf="spinner"></app-spinner>
+  <p-toast></p-toast>
+  <br><br>
+  <div class="container-min" *ngIf="isMin">
+    <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10,10]" layout="vertical">
+      <ng-template pTemplate>
+        <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10]" layout="horizontal">
+          <ng-template pTemplate>
+            <div class="col flex align-items-center justify-content-center container-form">
+              <div class="header mb-4 mt-2">
+                <h3>Comunicaciones Oficiales Producidas – (Salida)</h3>
+                <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10,10]" layout="vertical">
+                  <ng-template pTemplate *ngIf="instanceProcess.id">
+                    <app-historial [instanceProcess]="instanceProcess"></app-historial>
+                  </ng-template>
+                  <ng-template pTemplate *ngIf="documento.id">
+                    <app-documento-adjunto [documento]="documento"></app-documento-adjunto>
+                  </ng-template>
+                  <ng-template pTemplate>
+                    <app-plantilla *ngIf="!formDisabled"></app-plantilla>
+                  </ng-template>
+                </p-splitter>
+              </div>
+              <!-- Trds -->
+              <div class="p-input" *ngIf="showTrd">
+                <label for="float-input-trd">Tabla De Retención Documental</label><br>
+                <input id="float-input-trd" aria-describedby="trd-help" *ngIf="documento.trd" type="text"
+                  class="full-width-input" pInputText [(ngModel)]="documento.trd.nombre" [disabled]="formDisabled"
+                  readonly [required]="true" name="trd">
+                <p-button (click)="showTreeTrd()" [hidden]="indicativo == '10DE'">Seleccionar</p-button><br>
+                <small id="trd-help">Seleccione La Tabla De Retención Documental A La Que Pertenece El Documento.</small>
+              </div>
+              <app-tree-trd *ngIf="treeTrd" (trd)="trdSelected($event)" (close)="hiddenTreeTrd()"></app-tree-trd>
+              <!-- Trds -->
+              <div class="help-text" *ngIf="documento.trd == null && showTrd">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal" *ngIf="showTrd"></p-divider>
+
+              <!-- Nombre del destinatario -->
+              <div class="p-input">
+                <label for="float-input-nombre">Nombre Del Destinatario</label><br>
+                <input type="text" id="float-input-nombre" aria-describedby="nombre-help" [style]="{'width':'92%'}"
+                  pInputText [(ngModel)]="documento.nombreAutorExterno" (ngModelChange)="onInputChange($event)"
+                  [disabled]="formDisabled" [required]="true" />
+              </div>
+              <!-- Nombre del destinatario -->
+              <div class="help-text" *ngIf="documento.nombreAutorExterno == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Grado o título destinatario -->
+              <div class="p-input">
+                <label for="float-input-grado">Grado O Título Del Destinatario</label><br>
+                <input type="text" id="float-input-grado" aria-describedby="grado-help" [style]="{'width':'92%'}"
+                  pInputText [(ngModel)]="documento.gradoExterno" (ngModelChange)="onInputChange($event)"
+                  [disabled]="formDisabled" [required]="true" />
+              </div>
+              <!-- Grado o título destinatario -->
+              <div class="help-text" *ngIf="documento.gradoExterno == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Título o cargo del destinatario -->
+              <div class="p-input">
+                <label for="float-input-cargoExterno">Título O Cargo Del Destinatario</label><br>
+                <input type="text" id="float-input-cargoExterno" aria-describedby="cargoExterno-help"
+                  [style]="{'width':'92%'}" pInputText [(ngModel)]="documento.cargoExterno"
+                  (ngModelChange)="onInputChange($event)" [disabled]="formDisabled" [required]="true" />
+              </div>
+              <!-- Título o cargo del destinatario -->
+              <div class="help-text" *ngIf="documento.cargoExterno == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Destino Externo -->
+              <div class="p-input">
+                <label for="float-input-destinoExterno">Destino Externo</label><br>
+                <p-dropdown id="float-input-destinoExterno" aria-describedby="destinoExterno-help"
+                  [style]="{'width':'92%'}" [options]="externalDestinations" [(ngModel)]="documento.destinoExterno"
+                  [disabled]="formDisabled" (ngModelChange)="onInputChange($event)" optionLabel="nombre"
+                  [virtualScroll]="true" [itemSize]="20" 
+                  [autoDisplayFirst]="false" [filter]="true"></p-dropdown><br>
+                <small id="destinoExterno-help">Seleccione El Destino Externo Del Documento.</small>
+              </div>
+              <!-- Destino Externo -->
+              <div class="help-text" *ngIf="documento.destinoExterno == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Asunto -->
+              <div class="p-input">
+                <label for="float-input-asunto">Asunto</label><br>
+                <input type="text" id="float-input-asunto" aria-describedby="asunto-help" [style]="{'width':'92%'}"
+                  pInputText [(ngModel)]="documento.asunto" (ngModelChange)="onInputChange($event)"
+                  [disabled]="formDisabled" [required]="true" /><br>
+                <small id="asunto-help">El Asunto Del Documento Es Un Texto Corto Que Describe El Documento Preferiblemente De Manera Única.</small>
+              </div>
+              <!-- Asunto -->
+              <div class="help-text" *ngIf="documento.asunto == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Clasificacion -->
+              <div class="p-input">
+                <label for="float-input-clasificacion">Nivel De Clasificación</label><br>
+                <p-dropdown [ngModel]="documento.clasificacion" (ngModelChange)="onClasificacionChange($event)"
+                  [options]="data_c" appendTo="body" [group]="true" [autoDisplayFirst]="false"
+                  id="float-input-clasificacion" aria-describedby="clasificacion-help" [style]="{'width':'92%'}"
+                  [disabled]="formDisabled">
+                  <ng-template let-classification pTemplate="group">
+                    <div class="flex align-items-center">
+                      <span>{{classification.label}}</span>
+                    </div>
+                  </ng-template>
+                </p-dropdown><br>
+                <small id="clasificacion-help">Seleccione El Nivel De Clasificación Del Documento.</small>
+              </div>
+              <!-- Clasificacion -->
+              <div class="help-text" *ngIf="documento.clasificacion == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Plantilla -->
+              <div class="p-input" *ngIf="!formDisabled">
+                <label for="float-input-plantilla">Plantilla De Office Word (.docx)</label><br>
+                <div class="btn-group">
+                  <div class="file-select" id="float-input-plantilla">
+                    <input type="file" name="float-input-plantilla" aria-describedby="plantilla-help"
+                      (change)="onFileChange($event)" [required]="true"
+                      accept=".doc, .docx, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                  </div>
+                </div>
+                <small id="plantilla-help">(Máx: 200MB)</small>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Plantilla -->
+
+
+              <!-- WebViewer -->
+              <div *ngIf="documento.path">
+                <app-pdf-viewer></app-pdf-viewer>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- WebViewer -->
+
+              <!-- Boton de descarga -->
+              <div *ngIf="documento.path">
+                <p-button label="Descargar" styleClass="p-button-raised p-button-info" icon="pi pi-download"
+                  (onClick)="openModal()"></p-button>
+
+                <app-question-form *ngIf="isModalOpen" (formValid)="handleFormValid($event)"
+                  (formValues)="handleFormValues($event)" (closeModal)="closeModal()">
+                </app-question-form>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Boton de descarga -->
+
+              <!-- Cargos del usuario -->
+              <div class="p-input" *ngIf="!formDisabled">
+                <label for="float-input-cargos">Cargos Del Usuario</label><br>
+                <p-dropdown id="float-input-cargos" aria-describedby="cargos-help" [style]="{'width':'92%'}"
+                  [options]="data_up_user_crea" [ngModel]="documento.cargoElabora"
+                  [virtualScroll]="true" [itemSize]="2" 
+                  (ngModelChange)="onCargoChange($event)" optionLabel="nombre" [autoDisplayFirst]="false"></p-dropdown><br>
+                <small id="cargos-help">Seleccione El Cargo Con El Cual Se Creará El Documento.</small>
+                <div class="help-text" *ngIf="documento.cargoElabora == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Cargos del usuario -->
+
+              <!-- Observaciones -->
+              <div class="p-input" *ngIf="documento.id != null">
+                <label class="mb-3" for="float-input-trd">Observaciones</label>
+                <br>
+
+                <div class="p-input" *ngFor="let document of observations">
+                  <p>
+                    <strong>{{ document.usuGra ?? "" }}. {{ document.usuNom }}</strong>
+                    {{ document.docObsCua | date: 'yyyy-MM-dd hh:mm a' }}
+                  </p>
+                  <p>{{ document.docObs }}</p>
+                </div>
+
+                <div *ngIf="showObservaciones" class="p-input mt-4">
+                  <textarea [style]="{'width':'90%'}" [rows]="3" [(ngModel)]="documentObservations.observacion"
+                    pInputTextarea placeholder="Ingrese su comentario aqui."></textarea>
+                  <br>
+                </div>
+
+                <button *ngIf="showObservaciones" pButton pRipple type="button" label="Comentar" class="p-button-outlined p-button-success mt-3"
+                  (click)="onSubmitObservation(documentObservations)" [disabled]="isLoading"></button>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Observaciones -->
+
+              <!-- Cargos del usuario asignado -->
+              <div class="p-input" *ngIf="cargosAsignado">
+                <label for="float-input-cargos">Cargos Del Usuario</label><br>
+                <p-dropdown id="float-input-cargos" aria-describedby="cargos-help" [style]="{'width':'92%'}"
+                  [options]="data_up_user_asig" [(ngModel)]="documento.cargoAsignado"
+                  [virtualScroll]="true" [itemSize]="2" 
+                  (ngModelChange)="onInputChange($event)" optionLabel="nombre" [autoDisplayFirst]="false"></p-dropdown><br>
+                <small id="cargos-help">Seleccione El Cargo Con El Cual Se Aprobara El Documento.</small>
+                <div class="help-text" *ngIf="documento.cargoAsignado == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Cargos del usuario asignado -->
+            </div>
+          </ng-template>
+        </p-splitter>
+      </ng-template>
+      <ng-template pTemplate>
+        <app-workflow-button-manager [documento]="documento"
+          [documentData]="selectedFile"></app-workflow-button-manager>
+      </ng-template>
+    </p-splitter>
+  </div>
+  <div class="container-max" *ngIf="!isMin">
+    <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10,10]" layout="vertical">
+      <ng-template pTemplate>
+        <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10]" layout="horizontal">
+          <ng-template pTemplate>
+            <div class="col flex align-items-center justify-content-center container-form">
+              <div class="header mb-4 mt-2">
+                <h3>Comunicaciones Oficiales Producidas – (Salida)</h3>
+              </div>
+              <!-- Trds -->
+              <div class="p-input" *ngIf="showTrd">
+                <label for="float-input-trd">Tabla De Retención Documental</label><br>
+                <input id="float-input-trd" aria-describedby="trd-help" *ngIf="documento.trd" type="text"
+                  class="full-width-input" pInputText [(ngModel)]="documento.trd.nombre" [disabled]="formDisabled"
+                  readonly [required]="true" name="trd">
+                <p-button (click)="showTreeTrd()" [hidden]="indicativo == '10DE'">Seleccionar</p-button><br>
+                <small id="trd-help">Seleccione La Tabla De Retención Documental A La Que Pertenece El Documento.</small>
+              </div>
+              <app-tree-trd *ngIf="treeTrd" (trd)="trdSelected($event)" (close)="hiddenTreeTrd()"></app-tree-trd>
+              <!-- Trds -->
+              <div class="help-text" *ngIf="documento.trd == null && showTrd">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal" *ngIf="showTrd"></p-divider>
+
+              <!-- Nombre del destinatario -->
+              <div class="p-input">
+                <label for="float-input-nombre">Nombre Del Destinatario</label><br>
+                <input type="text" id="float-input-nombre" aria-describedby="nombre-help" [style]="{'width':'92%'}"
+                  pInputText [(ngModel)]="documento.nombreAutorExterno" (ngModelChange)="onInputChange($event)"
+                  [disabled]="formDisabled" [required]="true" />
+              </div>
+              <!-- Nombre del destinatario -->
+              <div class="help-text" *ngIf="documento.nombreAutorExterno == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Grado o título destinatario -->
+              <div class="p-input">
+                <label for="float-input-grado">Grado O Tratamiento</label><br>
+                <input type="text" id="float-input-grado" aria-describedby="grado-help" [style]="{'width':'92%'}"
+                  pInputText [(ngModel)]="documento.gradoExterno" (ngModelChange)="onInputChange($event)"
+                  [disabled]="formDisabled"/>
+              </div>
+              <!-- Grado o título destinatario -->
+              <div class="help-text-optional" *ngIf="documento.gradoExterno == null">(Este Campo Es Opcional)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Título o cargo del destinatario -->
+              <div class="p-input">
+                <label for="float-input-cargoExterno">Título O Cargo Del Destinatario</label><br>
+                <input type="text" id="float-input-cargoExterno" aria-describedby="cargoExterno-help"
+                  [style]="{'width':'92%'}" pInputText [(ngModel)]="documento.cargoExterno"
+                  (ngModelChange)="onInputChange($event)" [disabled]="formDisabled" [required]="true" />
+              </div>
+              <!-- Título o cargo del destinatario -->
+              <div class="help-text" *ngIf="documento.cargoExterno == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Destino Externo -->
+              <div class="p-input">
+                <label for="float-input-destinoExterno">Destino Externo</label><br>
+                <p-dropdown id="float-input-destinoExterno" aria-describedby="destinoExterno-help"
+                  [style]="{'width':'92%'}" [options]="externalDestinations" [(ngModel)]="documento.destinoExterno"
+                  [disabled]="formDisabled" (ngModelChange)="onInputChange($event)" optionLabel="nombre" [virtualScroll]="true" [itemSize]="20" 
+                  [autoDisplayFirst]="false" [filter]="true"></p-dropdown><br>
+                <small id="destinoExterno-help">Seleccione El Destino Externo Del Documento.</small>
+              </div>
+              <!-- Destino Externo -->
+              <div class="help-text" *ngIf="documento.destinoExterno == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Asunto -->
+              <div class="p-input">
+                <label for="float-input-asunto">Asunto</label><br>
+                <input type="text" id="float-input-asunto" aria-describedby="asunto-help" [style]="{'width':'92%'}"
+                  pInputText [(ngModel)]="documento.asunto" (ngModelChange)="onInputChange($event)"
+                  [disabled]="formDisabled" [required]="true" /><br>
+                <small id="asunto-help">
+                  El Asunto Del Documento Es Un Texto Corto Que Describe El Documento Preferiblemente De Manera Única.</small>
+              </div>
+              <!-- Asunto -->
+              <div class="help-text" *ngIf="documento.asunto == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Clasificacion -->
+              <div class="p-input">
+                <label for="float-input-clasificacion">Nivel De Clasificación</label><br>
+                <p-dropdown [ngModel]="documento.clasificacion" (ngModelChange)="onClasificacionChange($event)"
+                  [options]="data_c" appendTo="body" [group]="true" [autoDisplayFirst]="false"
+                  id="float-input-clasificacion" aria-describedby="clasificacion-help" [style]="{'width':'92%'}"
+                  [disabled]="formDisabled">
+                  <ng-template let-classification pTemplate="group">
+                    <div class="flex align-items-center">
+                      <span>{{classification.label}}</span>
+                    </div>
+                  </ng-template>
+                </p-dropdown><br>
+                <small id="clasificacion-help">Seleccione El Nivel De Clasificación Del Documento.</small>
+              </div>
+              <!-- Clasificacion -->
+              <div class="help-text" *ngIf="documento.clasificacion == null">(Este Campo Es Obligatorio)</div>
+              <p-divider layout="horizontal"></p-divider>
+
+              <!-- Plantilla -->
+              <div class="p-input" *ngIf="!formDisabled">
+                <label for="float-input-plantilla">Plantilla De Office Word (.docx)</label><br>
+                <div class="btn-group">
+                  <div class="file-select" id="float-input-plantilla">
+                    <input type="file" name="float-input-plantilla" aria-describedby="plantilla-help"
+                      (change)="onFileChange($event)" [required]="true"
+                      accept=".doc, .docx, application/msword, application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                  </div>
+                  <small id="plantilla-help">(Máx: 200MB)</small>
+                </div>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Plantilla -->
+
+
+              <!-- WebViewer -->
+              <div *ngIf="documento.path">
+                <app-pdf-viewer></app-pdf-viewer>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- WebViewer -->
+
+              <!-- Boton de descarga -->
+              <div *ngIf="documento.path">
+                <p-button label="Descargar" styleClass="p-button-raised p-button-info" icon="pi pi-download"
+                  (onClick)="openModal()"></p-button>
+
+                <app-question-form *ngIf="isModalOpen" (formValid)="handleFormValid($event)"
+                  (formValues)="handleFormValues($event)" (closeModal)="closeModal()">
+                </app-question-form>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Boton de descarga -->
+
+              <!-- Cargos del usuario -->
+              <div class="p-input" *ngIf="!formDisabled">
+                <label for="float-input-cargos">Cargos Del Usuario</label><br>
+                <p-dropdown id="float-input-cargos" aria-describedby="cargos-help" [style]="{'width':'92%'}"
+                  [options]="data_up_user_crea" [ngModel]="documento.cargoElabora"
+                  [virtualScroll]="true" [itemSize]="2" 
+                  (ngModelChange)="onCargoChange($event)" optionLabel="nombre" [autoDisplayFirst]="false"></p-dropdown><br>
+                <small id="cargos-help">Seleccione El Cargo Con El Cual Se Creará El Documento.</small>
+                <div class="help-text" *ngIf="documento.cargoElabora == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Cargos del usuario -->
+
+              <!-- Observaciones -->
+              <div class="p-input" *ngIf="documento.id != null">
+                <label class="mb-3" for="float-input-trd">Observaciones</label>
+                <br>
+
+                <div class="p-input" *ngFor="let document of observations">
+                  <p>
+                    <strong>{{ document.usuGra ?? "" }}. {{ document.usuNom }}</strong>
+                    {{ document.docObsCua | date: 'yyyy-MM-dd hh:mm a' }}
+                  </p>
+                  <p>{{ document.docObs }}</p>
+                </div>
+
+                <div *ngIf="showObservaciones" class="p-input mt-4">
+                  <textarea [style]="{'width':'90%'}" [rows]="3" [(ngModel)]="documentObservations.observacion"
+                    pInputTextarea placeholder="Ingrese Su Comentario Aqui."></textarea>
+                  <br>
+                </div>
+
+                <button *ngIf="showObservaciones" pButton pRipple type="button" label="Comentar" class="p-button-outlined p-button-success mt-3"
+                  (click)="onSubmitObservation(documentObservations)" [disabled]="isLoading"></button>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Observaciones -->
+
+              <!-- Cargos del usuario asignado -->
+              <div class="p-input" *ngIf="cargosAsignado">
+                <label for="float-input-cargos">Cargos Del Usuario</label><br>
+                <p-dropdown id="float-input-cargos" aria-describedby="cargos-help" [style]="{'width':'92%'}"
+                  [options]="data_up_user_asig" [(ngModel)]="documento.cargoAsignado"
+                  [virtualScroll]="true" [itemSize]="2" 
+                  (ngModelChange)="onInputChange($event)" optionLabel="nombre" [autoDisplayFirst]="false"></p-dropdown><br>
+                <small id="cargos-help">Seleccione El Cargo Con El Cual Se Aprobara El Documento.</small>
+                <div class="help-text" *ngIf="documento.cargoAsignado == null">(Este Campo Es Obligatorio)</div>
+                <p-divider layout="horizontal"></p-divider>
+              </div>
+              <!-- Cargos del usuario asignado -->
+            </div>
+          </ng-template>
+          <ng-template pTemplate>
+            <p-splitter [style]="{'height': 'max-content'}" [panelSizes]="[10,10,10]" layout="vertical">
+              <ng-template pTemplate *ngIf="instanceProcess.id">
+                <app-historial [instanceProcess]="instanceProcess"></app-historial>
+              </ng-template>
+              <ng-template pTemplate *ngIf="documento.id">
+                <app-documento-adjunto [documento]="documento"></app-documento-adjunto>
+              </ng-template>
+              <ng-template pTemplate>
+                <app-plantilla *ngIf="!formDisabled"></app-plantilla>
+              </ng-template>
+            </p-splitter>
+          </ng-template>
+        </p-splitter>
+      </ng-template>
+      <ng-template pTemplate>
+        <app-workflow-button-manager [documento]="documento"
+          [documentData]="selectedFile"></app-workflow-button-manager>
+      </ng-template>
+    </p-splitter>
+  </div>
+
+</div>

@@ -1,0 +1,44 @@
+<div class="container-body">
+  <div class="customer-container">
+    <div class="main">
+      <!-- Título principal -->
+      <div class="page-title-container">
+        <h1 class="page-title">{{ pageTitle }}</h1>
+      </div>
+    </div><br><br>
+    <div class="botones">
+        <button pButton pRipple type="button" class="p-button-raised p-button-info"  color="primary" (click)="exportarExcelGeneral()">Descargar Excel General</button>
+      </div>
+    <div class="charts-container">
+
+      <!-- Gráfico 1: Estado de Documentos -->
+      <div class="chart-container">
+        <h3>Estado De Documentos</h3>
+        <div *ngIf="estadoDocumentos">
+          <p-chart type="bar" [data]="estadoDocumentos" [options]="chartOptions">
+          </p-chart>
+        </div>
+        <div *ngIf="!estadoDocumentos">
+          <p>Cargando Datos De Estado De Documentos...</p>
+        </div>
+        <button pButton pRipple type="button" label="Descargar Excel" class="p-button-raised btn-bottom-right"
+          icon="pi pi-file-excel" (click)="exportarExcel(estadoDocumentos, 'Estado_documentos')"></button>
+      </div>
+
+      <!-- Gráfico 2: Cantidad Total de Documentos -->
+      <div class="chart-container">
+        <h3>Cantidad Total De Documentos</h3>
+        <div *ngIf="cantidadTotalDocumentos">
+          <p-chart type="bar" [data]="cantidadTotalDocumentos" [options]="chartOptions">
+          </p-chart>
+          <div *ngIf="!cantidadTotalDocumentos">
+            <p>Cargando Cantidad Total De Documentos Por Usuario...</p>
+          </div>
+          <button pButton pRipple type="button" label="Descargar Excel" class="p-button-raised btn-bottom-right"
+            icon="pi pi-file-excel" (click)="exportarExcel(cantidadTotalDocumentos, 'Documentos_totales')"></button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

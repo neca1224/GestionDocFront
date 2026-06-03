@@ -1,0 +1,9 @@
+.container-body {
+  background-image: url("../../../assets/img/background-sigde/background-white.jpeg");
+  background-repeat: no-repeat; /* Evita que el fondo se repita */
+  background-size: cover; /* Hace que el fondo cubra toda la página */
+  background-attachment: fixed; /* Mantiene el fondo fijo mientras se hace scroll */
+  height: 100%; /* Asegura que el fondo abarque el 100% de la pantalla */
+  margin: 0;
+  padding: 0;
+}

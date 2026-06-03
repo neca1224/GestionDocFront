@@ -1,0 +1,407 @@
+<app-spinner *ngIf="spinner"></app-spinner>
+<div class="container-body">
+  <div class="container-fluid" id="masterdiv">
+    <div class="row cus-root-container">
+      <div class="customer-container">
+
+        <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="100000"
+          rejectButtonStyleClass="p-button-raised p-button-danger"
+          acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+          acceptLabel="Si"></p-confirmDialog>
+        <p-toast></p-toast>
+
+        <div class="pt-4 pb-3" style="text-align: center;">
+          <p style="font-weight: bold; font-size: xx-large;">{{pageTitle}}</p>
+        </div>
+
+        <div *ngIf="!disableInputsAdmin">
+          <p-button (click)="newDependence()" type="button" label="Crear Nuevo" class="p-button-raised"
+            icon="pi pi-plus-circle" [disabled]="disableInputsAdmin"></p-button>
+        </div>
+
+        <!-- START OF TABLE FOR DEPENDENCES -->
+        <p-table #dt1 dataKey="id" [value]="dependenceModel" styleClass="p-datatable-gridlines" [loading]="spinner"
+          [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10"
+          columnResizeMode="expand" [showCurrentPageReport]="true" [sortField]="'codigo'" [sortOrder]="1"
+          responsiveLayout="scroll" currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+          [rowsPerPageOptions]="[10,25,50]" [globalFilterFields]="[
+                        'codigo', 'nombre', 'sigla', 'jefeDependencia',
+                        'direccion', 'ciudad']">
+
+          <ng-template pTemplate="caption">
+            <div class="flex" style="text-align: center;">
+              <input pInputText type="text" class="input-search"
+                (input)="dt1.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+              <i class="pi pi-search icon-search"></i>
+            </div>
+          </ng-template>
+
+          <ng-template pTemplate="paginatorleft">
+            <p-button icon="pi pi-refresh" (onClick)="loadData()"></p-button>
+          </ng-template>
+
+          <ng-template pTemplate="header">
+            <tr>
+              <th pResizableColumn style="flex-basis: 8%; white-space: collapse" class="th-class">CÓDIGO
+                DEPENDENCIA</th>
+              <th pResizableColumn style="flex-basis: 25%;" class="th-class">NOMBRE</th>
+              <th pResizableColumn style="flex-basis: 8%;" class="th-class">SIGLA</th>
+              <th pResizableColumn style="flex-basis: 15%;" class="th-class">JEFE DEPENDENCIA</th>
+              <th pResizableColumn style="flex-basis: 12%;" class="th-class">DIRECCIÓN</th>
+              <th pResizableColumn style="flex-basis: 10%;" class="th-class">CIUDAD</th>
+              <th pResizableColumn style="flex-basis: 10%;" class="th-class">ESTADO</th>
+              <th pResizableColumn style="flex-basis: 8%;" class="th-class">ACCIÓN</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-dependence>
+            <tr>
+              <td style="flex-basis: 8%; white-space: collapse" class="tr-class">
+                {{ dependence.codigo ? dependence.codigo : 'SIN CÓDIGO' }}
+              </td>
+              <td style="flex-basis: 25%; white-space: collapse" class="tr-class">
+                {{ dependence.nombre ? dependence.nombre : 'SIN NOMBRE' }}
+              </td>
+              <td style="flex-basis: 8%; white-space: collapse" class="tr-class">
+                {{ dependence.sigla ? dependence.sigla : 'SIN SIGLAS' }}
+              </td>
+              <td style="flex-basis: 15%; white-space: collapse" class="tr-class"> {{
+                dependence.jefeDependencia ? dependence.jefeDependencia : 'SIN JEFE' }}
+              </td>
+              <td style="flex-basis: 12%; white-space: collapse" class="tr-class">
+                {{ dependence.direccion ? dependence.direccion : 'SIN DIRECCIÓN' }} </td>
+              <td style="flex-basis: 10%; white-space: collapse" class="tr-class">
+                {{ dependence.ciudad ? dependence.ciudad : 'SIN MUNICIPIO' }} </td>
+              <td style="flex-basis:10%; white-space: collapse" class="tr-class">
+                {{ dependence.estado == 1 ? 'HABILITADO' : 'DESHABILITADO' }} </td>
+              <td style="flex-basis: 8%; text-align: center; white-space: collapse" class="tr-class">
+                <div class="pe-2">
+                  <button pButton pRipple (click)="editDependence(dependence)" type="button"
+                    class="p-button-raised p-button-success" icon="pi pi-user-edit"></button>
+                </div>
+                <div class="pe-2" *ngIf="!disableInputsAdmin">
+                  <button pButton pRipple (click)="trdList(dependence)" type="button"
+                    class="p-button-raised p-button-info" icon="pi pi-book">Trd</button>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="5">No Se Encontraron Registros.</td>
+            </tr>
+          </ng-template>
+        </p-table>
+
+        <!-- START DIALOG FOR CREATE AND EDIT DEPENDENCE -->
+        <p-dialog header="{{modalTittle}}" [(visible)]="displayModalDependence" [modal]="true" [style]="{width: '60vw'}"
+          [draggable]="false" [resizable]="false" [closeOnEscape]="false" [closable]="false">
+
+          <div class="p-fluid grid mt-4">
+
+            <div class="p-input">
+              <span class="p-float-label">
+                <p-inputNumber id="code" [(ngModel)]="dependenceView.codigo" inputId="code" autocomplete="off"
+                  [maxlength]="4" [useGrouping]="false" [required]="true" [disabled]="blockedFields">
+                </p-inputNumber>
+                <label for="code">Código</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="dependenceView.codigo == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <input type="text" id="name" [(ngModel)]="dependenceView.nombre" pInputText autocomplete="off"
+                  [required]="true" style="text-transform: uppercase;" [disabled]="blockedFields">
+                <label for="name">Nombre Dependencia</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="dependenceView.nombre == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <input type="text" id="initials" [(ngModel)]="dependenceView.sigla" pInputText autocomplete="off"
+                  [required]="true" style="text-transform: uppercase;" [disabled]="blockedFields">
+                <label for="initials">Sigla</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="dependenceView.sigla == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <p-dropdown id="parentUnit" [(ngModel)]="dependenceView.padreId" [options]="dependenceOptions"
+                  optionLabel="nombre" appendTo="body" [filter]="true" filterBy="nombre" [showClear]="true"
+                  [virtualScroll]="true" [itemSize]="20" [autoDisplayFirst]="showUnidadSuperior"
+                  optionValue="id"></p-dropdown>
+
+                <label for="parentUnit">Unidad Superior</label>
+              </span>
+            </div>
+            <div class="help-text-optional" *ngIf="dependenceView.padreId == null">(Este Campo Es Opcional)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <div class="p-inputgroup">
+                <span class="p-float-label">
+                  <input *ngIf="dependenceView" type="text" id="userBoss" [(ngModel)]="dependenceView.usuarioJefe"
+                    (input)="onUserInputChange()" pInputText>
+                  <label for="userBoss">Jefe Dependencia</label>
+                </span>
+                <button type="button" pButton pRipple (click)="showModalUser('jefeDependencia')" icon="pi pi-search"
+                  styleClass="p-button-danger"></button>
+              </div>
+            </div>
+            <div class="help-text" *ngIf="dependenceView.usuarioJefe == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <p-dropdown id="department" [options]="departmentModel" (onChange)="onDepartmentChange($event)"
+                  optionLabel="nombre" [(ngModel)]="departmentSelected.id" [autoDisplayFirst]="autoDisplay"
+                  [virtualScroll]="true" [itemSize]="20" [filter]="true" optionValue="id" filterBy="nombre"
+                  appendTo="body"></p-dropdown>
+                <label for="department">Departamento</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="departmentSelected?.id == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div *ngIf="departmentSelected?.id" class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <p-dropdown id="munipality" [options]="municipalityModel" (onChange)="onMunipalityChange($event)"
+                  optionLabel="nombre" [(ngModel)]="municipalitySelected.id" [autoDisplayFirst]="autoDisplay"
+                  [virtualScroll]="true" [itemSize]="20" [filter]="true" optionValue="id" filterBy="nombre"
+                  appendTo="body"></p-dropdown>
+                <label for="munipality">Municipio</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="municipalitySelected.id == null && departmentSelected?.id">(Este Campo Es
+              Obligatorio)</div>
+            <p-divider layout="horizontal"
+              *ngIf="municipalitySelected.id == null && departmentSelected?.id"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <span class="p-float-label">
+                <input type="text" id="address" [(ngModel)]="dependenceView.direccion" pInputText autocomplete="off"
+                  style="text-transform: uppercase;">
+                <label for="address">Dirección</label>
+              </span>
+            </div>
+            <div class="help-text" *ngIf="dependenceView.direccion == null">(Este Campo Es Obligatorio)</div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input mt-4 pt-3">
+              <div class="p-inputgroup">
+                <span class="p-float-label">
+                  <input *ngIf="dependenceView.usuarioRegistro" type="text" id="userRegister"
+                    [(ngModel)]="dependenceView.usuarioRegistro" pInputText>
+                  <label for="userRegister">Usuario Registro</label>
+                </span>
+                <button type="button" pButton pRipple (click)="showModalUser('usuarioRegistro')" icon="pi pi-search"
+                  styleClass="p-button-danger"></button>
+              </div>
+            </div>
+            <div class="help-text-optional" *ngIf="dependenceView.usuarioRegistro == null">(Este Campo Es Opcional)
+            </div>
+            <p-divider layout="horizontal"></p-divider>
+
+            <div class="p-input" *ngIf="dependenceView.codigo !== 0">
+              <label for="float-input-estado">Estado (Habilitado/Deshabilitado)</label><br>
+              <p-inputSwitch id="float-input-estado" aria-describedby="estado-help"
+                [(ngModel)]="dependenceView.isActive"></p-inputSwitch>
+            </div>
+            <p-divider layout="horizontal" *ngIf="dependenceView.codigo !== 0"></p-divider>
+
+          </div>
+
+          <ng-template pTemplate="footer">
+            <!-- <p-button icon="pi pi-check" (click)="onSubmit()" label="Guardar"
+              styleClass="p-button-outlined p-button-success" *ngIf="(dependenceView.sigla != 'MND') && (dependenceView.sigla != 'COGFM') "></p-button> -->
+            <p-button icon="pi pi-check" (click)="validateDocAsigned()" label="Guardar"
+              styleClass="p-button-outlined p-button-success"></p-button>
+
+            <p-button icon="pi pi-times" (click)="displayModalDependence=false" label="Cancelar"
+              styleClass="p-button-outlined p-button-danger"></p-button>
+          </ng-template>
+        </p-dialog>
+        <!-- END DIALOG FOR CREATE AND EDIT DEPENDENCE -->
+
+
+        <!-- START DIALOG FOR SELECTED USER -->
+        <p-dialog header="Buscar Usuario" [(visible)]="displayModalUser" [modal]="true" [style]="{width: '60vw'}"
+          [draggable]="false" [resizable]="false" [closeOnEscape]="false">
+
+
+          <p-table #dt2 dataKey="id" [value]="userModel" [(selection)]="userSelected" styleClass="p-datatable-gridlines"
+            [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" columnResizeMode="expand"
+            [showCurrentPageReport]="true" responsiveLayout="scroll" [paginator]="true" [rows]="5"
+            currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros" [globalFilterFields]="[
+                                    'username', 'nombre', 'grado']">
+
+            <ng-template pTemplate="caption">
+              <div class="flex" style="text-align: center;">
+                <input pInputText type="text" class="input-search"
+                  (input)="dt2.filterGlobal($any($event.target).value, 'contains')" placeholder="Buscar...">
+                <i class="pi pi-search icon-search"></i>
+              </div>
+            </ng-template>
+
+            <ng-template pTemplate="header">
+              <tr>
+                <th pResizableColumn style="flex-basis:5%;" class="th-class">ACCIÓN</th>
+                <th pResizableColumn style="flex-basis:15%;" class="th-class">USUARIO</th>
+                <th pResizableColumn style="flex-basis:35%;" class="th-class">NOMBRE</th>
+                <th pResizableColumn style="flex-basis:35%;" class="th-class">GRADO</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-user>
+              <tr>
+                <td style="flex-basis:5%; white-space: collapse" class="tr-class">
+                  <p-tableRadioButton name="selectedUser" [inputId]="user.id" [value]="user">
+                  </p-tableRadioButton>
+                </td>
+                <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+                  <label [for]="user.id">{{ user.username }}</label>
+                </td>
+                <td style="flex-basis:35%; white-space: collapse" class="tr-class">
+                  <label [for]="user.id">{{ user.nombre }}</label>
+                </td>
+                <td style="flex-basis:35%; white-space: collapse" class="tr-class">
+                  <label [for]="user.id">{{ user.grado ? user.grado : 'SIN GRADO' }}</label>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="5">No Se Encontraron Registros.</td>
+              </tr>
+            </ng-template>
+          </p-table>
+
+          <ng-template pTemplate="footer">
+            <p-button (click)="userSelectedModal(userSelected)" label="Seleccionar"
+              styleClass="p-button-outlined"></p-button>
+          </ng-template>
+        </p-dialog>
+        <!-- END -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<p-dialog header="SELECCIONA LAS TRD'S DE LA DEPENDENCIA" [(visible)]="displayModalTrd" [modal]="true"
+  [style]="{width: '60vw'}" [draggable]="false" [resizable]="false" [closeOnEscape]="false">
+
+  <p-tree [value]="filteredTrds" selectionMode="checkbox" class="w-full md:w-30rem" [(selection)]="selectedTrds"
+    (selectionChange)="onSelectionChange($event)" [loading]="loading" [filter]="true" filterPlaceholder="Buscar..."
+    [propagateSelectionDown]="false" [propagateSelectionUp]="false">
+  </p-tree>
+
+  <ng-template pTemplate="footer">
+    <p-button (click)="saveTrds()" label="Guardar" styleClass="p-button-outlined"></p-button>
+    <p-button (click)="selectAllTrds()" label="Seleccionar Todo" styleClass="p-button-outlined"></p-button>
+  </ng-template>
+</p-dialog>
+
+
+
+<p-dialog header="Documentos Asignados Al Jefe De La Dependencia" [(visible)]="displayModalDocumentsAsig"
+  [style]="{width: '60vw'}" [modal]="true">
+
+  <p>Nota: Tienes Que Tener En Cuenta Que Si El Jefe De La Dependencia Tiene Documentos Asignados No Deberias Cambiarlo
+    Hasta Que Asignes Estos Documentos A Otro Usuario.</p><br>
+
+  <p-table #dt3 dataKey="id" [value]="documentsAsig" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+    [scrollable]="true" scrollHeight="auto" columnResizeMode="expand" [showCurrentPageReport]="true"
+    responsiveLayout="scroll" [paginator]="true" [rows]="5" [loading]="loading"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pResizableColumn style="flex-basis:20%;" class="th-class">RADICADO</th>
+        <th pResizableColumn style="flex-basis:35%;" class="th-class">ASUNTO</th>
+        <th pResizableColumn style="flex-basis:35%;" class="th-class">ESTADO</th>
+        <th pResizableColumn style="flex-basis:15%;" class="th-class">USUARIO ASIGNADO</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-document>
+      <tr>
+        <td style="flex-basis:20%; white-space: collapse" class="tr-class">
+          {{ document.radicado??"SIN RADICADO"}}
+        </td>
+        <td style="flex-basis:35%; white-space: collapse" class="tr-class">
+          {{ document.asunto??"SIN ASUNTO" }}
+        </td>
+        <td style="flex-basis:35%; white-space: collapse" class="tr-class">
+          {{document.estado??"SIN ESTADO"}}
+        </td>
+        <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+          {{document.usuarioasignado??"SIN USUARIO ASIGNADO"}}
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5">No Se Encontraron Registros.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+  <p-divider layout="horizontal" *ngIf="dependenceView.codigo !== 0"></p-divider>
+
+  <h5 style="text-align: center;"><b>¿Esta Seguro Que Quiere Actualizarlo?</b></h5>
+  <p-footer>
+    <button pButton pRipple type="button" label="Cancelar" class="p-button-outlined p-button-danger" icon="pi pi-times"
+      (click)="displayModalDocumentsAsig=false"></button>
+    <button pButton pRipple type="button" label="Aceptar" class="p-button-outlined p-button-success" icon="pi pi-check"
+      (click)="onSubmit()"></button>
+  </p-footer>
+
+</p-dialog>
+
+<p-dialog header="Dependencias Que Tienen Como Jefe De Dependencia El Usuario Seleccionado"
+  [(visible)]="displayModalJefeDeps" [style]="{width: '60vw'}" [modal]="true">
+
+  <p>Nota: Tienes Que Tener En Cuenta Que Si El Usuario Que Seleccionaste Como Nuevo Jefe De Dependencia Ya Se Encuentra
+    Como Jefe En Más De Dos Dependencias No Podras Seleccionarlo.</p><br>
+
+  <p-table #dt4 dataKey="id" [value]="depsJefe" styleClass="p-datatable-gridlines" [resizableColumns]="true"
+    [scrollable]="true" scrollHeight="auto" columnResizeMode="expand" [showCurrentPageReport]="true"
+    responsiveLayout="scroll" [paginator]="true" [rows]="5" [loading]="loading"
+    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros">
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pResizableColumn style="flex-basis:15%;" class="th-class">CÓDIGO</th>
+        <th pResizableColumn style="flex-basis:35%;" class="th-class">SIGLA</th>
+        <th pResizableColumn style="flex-basis:35%;" class="th-class">NOMBRE</th>
+        <th pResizableColumn style="flex-basis:15%;" class="th-class">USUARIO JEFE</th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-dep>
+      <tr>
+        <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+          {{ dep.codigo??"SIN CÓDIGO"}}
+        </td>
+        <td style="flex-basis:35%; white-space: collapse" class="tr-class">
+          {{ dep.sigla??"SIN SIGLA" }}
+        </td>
+        <td style="flex-basis:35%; white-space: collapse" class="tr-class">
+          {{dep.nombre??"SIN NOMBRE"}}
+        </td>
+        <td style="flex-basis:15%; white-space: collapse" class="tr-class">
+          {{dep.usuariojefe??"SIN USUARIO JEFE"}}
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5">No Se Encontraron Registros.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+</p-dialog>

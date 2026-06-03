@@ -1,0 +1,185 @@
+.container-body {
+  background-image: url("../../../assets/img/background-sigde/background-white.jpeg");
+  background-repeat: no-repeat; /* Evita que el fondo se repita */
+  background-size: cover; /* Hace que el fondo cubra toda la página */
+  background-attachment: fixed; /* Mantiene el fondo fijo mientras se hace scroll */
+  height: 100%; /* Asegura que el fondo abarque el 100% de la pantalla */
+  margin: 0;
+  padding: 0;
+}
+
+/* #region Table */
+
+/* estilo para boton sin seleccionar */
+:host ::ng-deep .p-button.button-default {
+  background-color: rgba(37, 49, 35, 0.686);
+  border-color: rgba(70, 89, 67, 0.686);
+  color: white !important;
+}
+
+/* estilo para boton seleccionado*/
+:host ::ng-deep .p-button.p-highlight.button-default {
+  background-color: #374634;
+}
+
+/* hover general para los botones*/
+:host ::ng-deep .p-button.button-default:hover {
+  background-color: #344231 !important;
+}
+
+/* Status image ['Aprobado', 'Devuelto'] */
+td>img {
+  width: 20px;
+  display: block;
+  margin: auto;
+}
+
+/* #endregion Table */
+
+
+/* #region Labels */
+
+.label {
+  padding: .25em .4em;
+  font-size: 75%;
+  font-weight: bold;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+  border-radius: .25rem;
+}
+
+.label-default {
+  background-color: #818a91;
+}
+
+.label-success {
+  background-color: #5cb85c;
+}
+
+.label-info {
+  background-color: #5bc0de;
+}
+
+.label-warning {
+  background-color: #f0ad4e;
+}
+
+.label-danger {
+  background-color: #d9534f;
+}
+
+/* #endregion Labels */
+
+
+.icon-search {
+  position: relative;
+  margin-left: -2%;
+  color: rgb(187, 191, 194);
+}
+
+.input-search {
+  width: 30%;
+  border-radius: 20px;
+  padding-left: 20px;
+  height: 40px;
+  font-size: small;
+  border: 1px solid rgb(187, 191, 194);
+}
+
+.th-class {
+  background-color: rgb(215, 218, 221) !important;
+  font-size: small;
+}
+
+.tr-class {
+  background-color: transparent !important;
+  font-size: small;
+  flex-basis: 13%;
+  white-space: collapse;
+}
+
+.table-styles {
+  background-color: red !important;
+}
+
+.asunto-style {
+  cursor: pointer;  
+  color: #3e5141; 
+  text-decoration: underline;
+  text-decoration-color: #3e5141;
+}
+
+.asunto-style:hover {
+  color: rgba(37, 49, 35, 0.686);
+  text-decoration-color: rgba(37, 49, 35, 0.686);
+}
+
+.scroll-container {
+  width: 100%;
+  overflow-x: auto;
+  /* Habilita el desplazamiento horizontal */
+  white-space: nowrap;
+  /* Evita el salto de línea de las celdas */
+}
+
+.p-datatable-table {
+  min-width: 1200px;
+  /* Ajusta este valor según el contenido */
+}
+
+
+/* estilos para campos obligatorios y opcionales */
+.help-text{
+  color: red;
+  font-weight: bold;
+  font-style: italic;
+  font-size: large;
+}
+
+.help-text-optional{
+  color: black;
+  font-weight: bold;
+  font-style: italic;
+  font-size: small;
+}
+
+
+@media screen and (max-width: 430px) {
+  .container-fluid {
+    width: 400px;
+  }
+}
+
+@media screen and (max-width: 768px) {
+
+  .scroll-container {
+    overflow-x: scroll;
+  }
+
+  .p-datatable-table {
+    min-width: 1000px;
+  }
+
+  .th-class,
+  .tr-class {
+    font-size: x-small;
+    /* Reducir el tamaño de fuente */
+    padding: 10px;
+  }
+
+  .tr-class td {
+    display: block;
+    width: 100%;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .input-search {
+    width: 100%;
+  }
+}
+
+.pt-4.pb-3 {
+  margin-top: 80px;
+}

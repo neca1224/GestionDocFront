@@ -1,0 +1,143 @@
+/* Título principal de la página */
+.page-title-container {
+  text-align: center;
+  margin-top: 4%;
+  /* Espacio superior e inferior */
+}
+
+.page-title-container h1 {
+  font-size: 2rem;
+  /* Tamaño del título */
+  font-weight: bold;
+  /* Texto en negrita */
+  color: #333;
+  /* Color oscuro */
+  text-transform: uppercase;
+  /* Texto en mayúsculas */
+  letter-spacing: 1px;
+  /* Espaciado entre letras */
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+  /* Sombra ligera */
+  margin-top: 80px;
+}
+
+/* Contenedor principal de los gráficos */
+.charts-container {
+  display: flex;
+  /* Flexbox para organizar en filas o columnas */
+  justify-content: space-around;
+  /* Espacio uniforme entre los gráficos */
+  flex-wrap: wrap;
+  /* Permitir que se ajusten en pantallas pequeñas */
+  gap: 20px;
+  /* Espacio entre los gráficos */
+  margin: 75px 20px 20px;
+}
+
+/* Contenedor individual de cada gráfico */
+.chart-container {
+  flex: 1 1 calc(50% - 40px);
+  /* Cada gráfico ocupa el 50% del ancho menos el espacio (gap) */
+  max-width: 600px;
+  /* Ancho máximo para gráficos grandes */
+  min-width: 300px;
+  /* Ancho mínimo para evitar desbordes */
+  padding: 15px;
+  background-color: #f9f9f9;
+  /* Fondo ligeramente gris */
+  border: 1px solid #ddd;
+  /* Borde sutil */
+  border-radius: 8px;
+  /* Bordes redondeados */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  /* Sombra ligera */
+  text-align: center;
+  /* Centra el título */
+}
+
+/* Títulos de los gráficos */
+.chart-container h3 {
+  margin-bottom: 15px;
+  /* Espacio entre el título y el gráfico */
+  font-size: 18px;
+  color: #333;
+  font-weight: bold;
+}
+
+/* Contenedor principal con estilos para alineación */
+.chart-wrapper {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 20px;
+  /* Espacio entre gráficos */
+  margin: 20px auto;
+  max-width: 1200px;
+}
+
+/* Estilo individual para gráficos */
+.chart-container {
+  flex: 1 1 calc(50% - 40px);
+  /* Ocupar 50% de ancho con espacio */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  /* Sombra ligera */
+  border-radius: 12px;
+  /* Bordes redondeados */
+  padding: 20px;
+  background: #fff;
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.chart-container:hover {
+  transform: scale(1.02);
+  /* Efecto de zoom al pasar el mouse */
+}
+
+/* Título del gráfico */
+.chart-container h3 {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+.btn-bottom-right {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 10px 20px 10px 20px;
+  background-color: #3B82F6;
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.btn-bottom-right:hover {
+  background-color: #3B82F6;
+}
+
+.btn-bottom-right-u {
+  position: relative;
+  bottom: 10px;
+  right: 10px;
+  padding: 10px 20px 10px 20px;
+  background-color: #3B82F6;
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.botones{
+  text-align: center;
+}
+
+@media (max-width: 430px) {
+  .customer-container {
+    width: 400px;
+  }
+}

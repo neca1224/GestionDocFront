@@ -1,0 +1,284 @@
+<app-spinner *ngIf="spinner"></app-spinner>
+<div class="container-body">
+    <div class="container-fluid" id="masterdiv">
+        <div class="row cus-root-container">
+            <div class="customer-container">
+
+                <p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000"
+                    rejectButtonStyleClass="p-button-raised p-button-danger"
+                    acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+                    acceptLabel="Si"></p-confirmDialog>
+                <p-toast></p-toast>
+
+                <div class="pt-4 pb-3" style="text-align: center;">
+                    <p style="font-weight: bold; font-size: xx-large;">{{ pageTitle }}</p>
+                </div>
+
+                <div class="btn-group container-buttons">
+                    <button pButton pRipple type="button" label="Crear Nuevo" class="p-button-raised p-button-success"
+                        icon="pi pi-plus-circle" (click)="newTrd()"></button>
+
+                    <button pButton pRipple type="button" label="Activar La Version 1" [hidden]="!hiddenButton"
+                        class="p-button-raised p-button-warning" icon="pi pi-check" (click)="disabledV1()"></button>
+
+                    <button pButton pRipple type="button" label="Desactivar La Version 1" [hidden]="hiddenButton"
+                        class="p-button-raised p-button-warning" icon="pi pi-ban" (click)="disabledV2()"></button>
+                </div>
+
+                <!-- START TABLE FOR USERS -->
+                <p-table #dt1 dataKey="id" [value]="trdModel" styleClass="p-datatable-gridlines"
+                    [resizableColumns]="true" [scrollable]="true" scrollHeight="auto" [paginator]="true" [rows]="10"
+                    columnResizeMode="expand" [sortField]="'codigo'" [showCurrentPageReport]="true"
+                    responsiveLayout="scroll" [loading]="spinner"
+                    currentPageReportTemplate="Mostrando {first} a {last} de {totalRecords} registros"
+                    [rowsPerPageOptions]="[10,25,50]" [globalFilterFields]="[
+                        'nombre', 'codigo', 'version']">
+
+                    <ng-template pTemplate="caption">
+                        <div class="flex" style="text-align: center;">
+                            <input pInputText type="text" class="input-search"
+                                (input)="dt1.filterGlobal($any($event.target).value, 'contains')"
+                                placeholder="Buscar...">
+                            <i class="pi pi-search icon-search"></i>
+                        </div>
+                    </ng-template>
+
+                    <ng-template pTemplate="paginatorleft">
+                        <p-button icon="pi pi-refresh" (onClick)="loadData()"></p-button>
+                    </ng-template>
+
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th pResizableColumn style="flex-basis:5%;" class="th-class">CÓDIGO</th>
+                            <th pResizableColumn style="flex-basis:20%;" class="th-class">NOMBRE</th>
+                            <th pResizableColumn style="flex-basis:20%;" class="th-class">TIPOLOGIA</th>
+                            <th pResizableColumn style="flex-basis:20%;" class="th-class">CONCEPTO</th>
+                            <th pResizableColumn style="flex-basis:5%;" class="th-class">TIPO SERIE</th>
+                            <th pResizableColumn style="flex-basis:5%;" class="th-class">
+                                <div class="flex align-items-center">
+                                    VERSIÓN
+                                    <p-columnFilter type="text" field="version" display="menu"></p-columnFilter>
+                                </div>
+                            </th>
+                            <th pResizableColumn style="flex-basis:5%;" class="th-class">ACCIÓN</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-trd>
+                        <tr>
+                            <td style="flex-basis:5%; white-space: collapse" class="tr-class"> {{ trd.codigo }} </td>
+                            <td style="flex-basis:20%; white-space: collapse" class="tr-class"> {{ trd.nombre }} </td>
+                            <td style="flex-basis:20%; white-space: collapse" class="tr-class"> {{ trd.tipologia }} </td>
+                            <td style="flex-basis:20%; white-space: collapse" class="tr-class"> {{ trd.concepto }} </td>
+                            <td style="flex-basis:5%; white-space: collapse" class="tr-class"> {{ getTipoSerieNom(trd.tipoSerie) }} </td>
+                            <td style="flex-basis:5%; white-space: collapse" class="tr-class"> {{ trd.version }} </td>
+                            <td style="flex-basis:5%; text-align: center; white-space: collapse" class="tr-class">
+                                <div class="pe-2">
+                                    <button pButton pRipple type="button" class="p-button-raised p-button-success"
+                                        icon="pi pi-pencil" (click)="editTrd(trd)"></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="5">No Se Encontraron Registros.</td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+                <!-- END TABLE FOR USERS -->
+
+                <!-- START DIALOG FOR CREATE AND EDIT TRD -->
+                <p-dialog id="modalUsers" header="{{modalTittle}}" [(visible)]="displayModalTrd" [modal]="true"
+                    [style]="{width: '60vw'}" [draggable]="false" [resizable]="true" [closeOnEscape]="false"
+                    [closable]="false">
+
+                    <div class="p-fluid grid mt-4">
+                        <div class="p-input">
+                            <span class="p-float-label">
+                                <input type="text" id="code" [(ngModel)]="trdEdit.codigo" pInputText autocomplete="off"
+                                    onkeydown="if(event.key === 'Backspace' || event.key === 'ArrowLeft'
+                                || event.key === 'ArrowRight' || event.key === 'Delete' || event.key === 'Tab'
+                                || event.key === 'Enter' || /[0-9, .]/.test(event.key)) return; event.preventDefault();"
+                                    [required]="true">
+                                <label for="code">Código</label>
+                            </span>
+                        </div>
+                        <div class="help-text" *ngIf="trdEdit.codigo == null">(Este Campo Es Obligatorio)</div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <input type="text" id="name" [(ngModel)]="trdEdit.nombre"
+                                    style="text-transform: uppercase;" pInputText autocomplete="off" [required]="true">
+                                <label for="name">Nombre</label>
+                            </span>
+                        </div>
+                        <div class="help-text" *ngIf="trdEdit.nombre == null">(Este Campo Es Obligatorio)</div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <textarea id="float-input" [autoResize]="true" [style]="{ width: '100%' }" rows="4" pInputTextarea
+                                [(ngModel)]="trdEdit.tipologia"></textarea>
+                                <label for="float-input">Tipologia</label>
+                            </span>
+                        </div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <textarea id="float-input" [autoResize]="true" [style]="{ width: '100%' }" rows="4" pInputTextarea
+                                [(ngModel)]="trdEdit.concepto"></textarea>
+                                <label for="float-input">Concepto</label>
+                            </span>
+                        </div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <label for="float-input-estado">Estado (Habilitado/Deshabilitado)</label><br>
+                            <p-inputSwitch id="float-input-estado" aria-describedby="estado-help"
+                                [(ngModel)]="trdEdit.estado"></p-inputSwitch>
+                        </div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <p-dropdown id="series" [(ngModel)]="trdEdit.serie" [options]="trdModel"
+                                    optionLabel="nombre" optionValue="id" appendTo="body" [filter]="true"
+                                    filterBy="nombre" [showClear]="true" [autoDisplayFirst]="false"
+                                    [virtualScroll]="true" [itemSize]="20"></p-dropdown>
+                                <label for="series">Serie</label>
+                            </span>
+                        </div>
+                        <div class="help-text-optional" *ngIf="trdEdit.serie == null">(Este Campo Es Opcional)</div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <p-dropdown id="tipoSerie" [options]="classificationOrgModel" [(ngModel)]="trdEdit.tipoSerie"
+                                    optionLabel="nombre" optionValue="id"></p-dropdown>
+                                <label for="tipoSerie">Tipo De Serie</label>
+                            </span>
+                        </div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <p-dropdown id="version" [options]="trdVersions" [(ngModel)]="trdEdit.version"
+                                    optionLabel="nombre" optionValue="nombre" appendTo="body"></p-dropdown>
+                                <label for="version">Versión</label>
+                            </span>
+                        </div>
+                        <br>
+                    </div>
+
+                    <ng-template pTemplate="footer">
+                        <p-button icon="pi pi-check" (click)="onSubmit()" label="Guardar"
+                            styleClass="p-button-outlined p-button-success"></p-button>
+
+                        <p-button icon="pi pi-times" (click)="displayModalTrd=false" label="Cancelar"
+                            styleClass="p-button-outlined p-button-danger"></p-button>
+                    </ng-template>
+                </p-dialog>
+                <!-- END DIALOG FOR EDIT TRD -->
+
+                <!-- START DIALOG FOR CREATE TRD -->
+                <p-dialog id="modalUsers" header="{{modalTittle}}" [(visible)]="displayModalSaveTrd" [modal]="true"
+                    [style]="{width: '60vw'}" [draggable]="false" [resizable]="true" [closeOnEscape]="false"
+                    [closable]="false">
+
+                    <div class="p-fluid grid mt-4">
+                        <div class="p-input">
+                            <span class="p-float-label">
+                                <input type="text" id="code" [(ngModel)]="trdSave.codigo" pInputText autocomplete="off"
+                                    onkeydown="if(event.key === 'Backspace' || event.key === 'ArrowLeft'
+                                || event.key === 'ArrowRight' || event.key === 'Delete' || event.key === 'Tab'
+                                || event.key === 'Enter' || /[0-9, .]/.test(event.key)) return; event.preventDefault();"
+                                    [required]="true">
+                                <label for="code">Código</label>
+                            </span>
+                        </div>
+                        <div class="help-text" *ngIf="trdSave.codigo == null">(Este Campo Es Obligatorio)</div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <input type="text" id="name" [(ngModel)]="trdSave.nombre"
+                                    style="text-transform: uppercase;" pInputText autocomplete="off" [required]="true">
+                                <label for="name">Nombre</label>
+                            </span>
+                        </div>
+                        <div class="help-text" *ngIf="trdSave.nombre == null">(Este Campo Es Obligatorio)</div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <textarea id="float-input" [autoResize]="true" [style]="{ width: '100%' }" rows="4" pInputTextarea
+                                [(ngModel)]="trdSave.tipologia"></textarea>
+                                <label for="float-input">Tipologia</label>
+                            </span>
+                        </div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <textarea id="float-input" [autoResize]="true" [style]="{ width: '100%' }" rows="4" pInputTextarea
+                                [(ngModel)]="trdSave.concepto"></textarea>
+                                <label for="float-input">Concepto</label>
+                            </span>
+                        </div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <label for="float-input-estado">Estado (Habilitado/Deshabilitado)</label><br>
+                            <p-inputSwitch id="float-input-estado" aria-describedby="estado-help"
+                                [(ngModel)]="trdSave.estado"></p-inputSwitch>
+                        </div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <p-dropdown id="series" [(ngModel)]="trdSave.serie" [options]="trdModel"
+                                    optionLabel="nombre" optionValue="id" appendTo="body" [filter]="true"
+                                    filterBy="nombre" [showClear]="true" [autoDisplayFirst]="false"
+                                    [virtualScroll]="true" [itemSize]="20"></p-dropdown>
+                                <label for="series">Serie</label>
+                            </span>
+                        </div>
+                        <div class="help-text-optional" *ngIf="trdSave.serie == null">(Este Campo Es Opcional)</div>
+
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <p-dropdown id="tipoSerie" [options]="classificationOrgModel" [(ngModel)]="trdSave.tipoSerie"
+                                    optionLabel="nombre" optionValue="id"></p-dropdown>
+                                <label for="tipoSerie">Tipo De Serie</label>
+                            </span>
+                        </div>
+                        <p-divider layout="horizontal"></p-divider>
+
+                        <div class="p-input mt-4 pt-3">
+                            <span class="p-float-label">
+                                <p-dropdown id="version" [options]="trdVersions" [(ngModel)]="trdSave.version"
+                                    optionLabel="nombre" optionValue="nombre" appendTo="body"></p-dropdown>
+                                <label for="version">Versión</label>
+                            </span>
+                        </div>
+                        <br>
+                    </div>
+
+                    <ng-template pTemplate="footer">
+                        <p-button icon="pi pi-check" (click)="onSubmit()" label="Guardar"
+                            styleClass="p-button-outlined p-button-success"></p-button>
+
+                        <p-button icon="pi pi-times" (click)="displayModalSaveTrd=false" label="Cancelar"
+                            styleClass="p-button-outlined p-button-danger"></p-button>
+                    </ng-template>
+                </p-dialog>
+                <!-- END DIALOG FOR CREATE AND EDIT TRD -->
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,67 @@
+.container-body {
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.pdf-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* Capa contenedora de la rejilla */
+.watermark-layer {
+  position: absolute;
+  /* Ajustamos el top para NO tapar la barra de herramientas (panel) */
+  top: 53px;
+  left: 0;
+  /* Restamos la altura de la barra para que no se salga por abajo */
+  height: calc(100% - 53px);
+  width: 100%;
+
+  z-index: 10;
+  /* Encima del PDF */
+  pointer-events: none;
+  /* CRITICO: Permite hacer click y scroll en el PDF a través de esto */
+  overflow: hidden;
+  /* Corta las marcas que se salgan de los bordes */
+
+  /* Configuración de la Rejilla (GRID) */
+  display: grid;
+  /* 3 columnas proporcionales */
+  grid-template-columns: repeat(3, 1fr);
+  /* Filas automáticas */
+  grid-template-rows: repeat(auto-fill, 1fr);
+
+  /* Espaciado proporcional entre marcas */
+  gap: 50px;
+  align-items: center;
+  justify-items: center;
+  padding: 20px;
+  /* Un poco de aire en los bordes */
+}
+
+/* El texto individual de la marca */
+.watermark-item {
+  color: rgba(128, 128, 128, 0.20);
+  font-size: 2.5rem;
+  /* Tamaño ajustable */
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+
+  /* Horizontal */
+  transform: rotate(0deg);
+
+  /* Evita que el texto se rompa en varias líneas */
+  white-space: nowrap;
+
+  /* Centrado */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* Inhabilitar selección de texto de la marca */
+  user-select: none;
+}

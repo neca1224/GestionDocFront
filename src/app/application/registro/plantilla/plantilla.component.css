@@ -1,0 +1,29 @@
+
+.icon-search {
+  position: relative;
+  margin-left: -8%;
+  color: rgb(187, 191, 194);
+}
+
+.input-search {
+  width: 100%;
+  border-radius: 20px;
+  padding-left: 20px;
+  height: 40px;
+  font-size: small;
+  border: 1px solid rgb(187, 191, 194);
+}
+
+.th-class {
+  background-color: rgb(215, 218, 221) !important;
+  font-size: small;
+}
+
+.tr-class {
+  background-color: transparent !important;
+  font-size: small;
+}
+
+.table-styles {
+  background-color: red !important;
+}

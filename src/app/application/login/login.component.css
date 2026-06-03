@@ -1,0 +1,145 @@
+.container-body {
+  height: 100%;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  display: flex;
+}
+
+.customer-responsive {
+  width: 90%;
+  height: 90%;
+  background-color: white;
+  border: 5px solid red;
+  padding: 20px;
+  margin: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  margin-top: 10%;
+}
+
+.container-body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url("/sigde/assets/img/login/backgroundBase.jpeg") no-repeat center center;
+  background-size: cover;
+}
+
+#logo {
+  max-width: 30%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.col {
+  position: relative;
+}
+
+
+.form-login {
+  width: 100%;
+  max-width: 500px;
+  padding: 15px;
+  margin: 0 auto;
+}
+
+.form-login .checkbox {
+  font-weight: 400;
+}
+
+.form-login .form-control {
+  position: relative;
+  box-sizing: border-box;
+  height: auto;
+  padding: 10px;
+  font-size: 16px;
+}
+
+.form-login .form-control:focus {
+  z-index: 2;
+}
+
+.form-login input[type="text"] {
+  margin-bottom: 20px;
+  width: 100%;
+  border-radius: 8px;
+}
+
+.form-login input[type="password"] {
+  margin-bottom: 10px;
+  color: #3B6757;
+  width: 100%;
+  border-radius: 8px;
+}
+
+#btn-login {
+  background-color: #3B6757 !important;
+  border-color: transparent;
+  width: 100%;
+  border-radius: 8px !important;
+}
+
+.forgotPassword {
+  color: white !important;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* estilos para campos obligatorios y opcionales */
+.help-text {
+  color: red;
+  font-weight: bold;
+  font-style: italic;
+  font-size: small;
+  text-align: left;
+}
+
+@media only screen and (min-width: 767px) and (max-width: 1800px) {
+  #logo {
+    max-width: 20%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+}
+
+@media only screen and (max-width:420px) {
+
+  body,
+  html {
+    display: flex;
+  }
+
+  #logo {
+    max-width: 60%;
+  }
+}
+
+/**
+ *
+ */
+@media only screen and (max-width:767px) {
+  #logo {
+    width: 80%;
+  }
+
+  .row {
+    width: inherit;
+  }
+}
+
+@media only screen and (min-width: 767px) and (max-width: 1023px) {
+  #logo {
+    width: 60%;
+  }
+
+  body,
+  html {
+    display: flex;
+  }
+}

@@ -1,0 +1,52 @@
+<div class="container-body">
+    <p-toast></p-toast>
+
+    <app-spinner *ngIf="spinner"></app-spinner>
+
+    <div class="row row-cols-1 m-1">
+        <!-- START IMAGE -->
+        <div class="col">
+            <img id="logo" src="/sigde/assets/img/login/letrasSigdeBase.png" alt="Logo Sigde" class="image-logo">
+        </div>
+        <!-- END IMAGE -->
+
+        <!-- START FORM LOGIN -->
+        <div class="col">
+            <form class="form-login" [formGroup]="loginForm" (ngSubmit)="loginByAuth()">
+
+                <fieldset class="form-group mb-3">
+                    <!-- START USERNAME INPUT -->
+                    <input pInputText class="form-control" id="username" formControlName="username" type="text"
+                        placeholder="Usuario" maxlength="100" autocomplete="off" />
+                    <!-- END USERNAME INPUT -->
+
+                    <!-- START PASSWORD INPUT -->
+                    <input pPassword class="form-control" id="password" formControlName="password" type="password"
+                        placeholder="Contraseña" maxlength="100" autocomplete="off" [feedback]="false" />
+                    <!-- END PASSWORD INPUT -->
+
+                    <app-captcha></app-captcha>
+
+                </fieldset>
+
+                <!-- START BUTTON SUBMIT -->
+                <button pButton pRipple id="btn-login" class="p-button-success" type="submit" [disabled]="isAuthLoading"
+                    label="INGRESAR"></button>
+                <!-- END BUTTON SUBMIT -->
+
+            </form>
+
+        </div>
+        <!-- END FORM LOGIN -->
+
+        <div class="col">
+
+            <p class="text-center pt-2" style="color: white;">
+                © Copyright MINISTERIO DE DEFENSA NACIONAL
+                <br>EJERCITO NACIONAL DE COLOMBIA
+            </p>
+
+            <img class="mb-2" id="logo" src="/sigde/assets/img/login/logo-ejc.png">
+        </div>
+    </div>
+</div>

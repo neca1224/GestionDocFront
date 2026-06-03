@@ -1,0 +1,41 @@
+<div class="modal">
+  <div class="modal-content">
+    <span class="close-button" (click)="close()">&times;</span>
+    <p>Por políticas internas de Ejército Nacional, la descarga de este documento no está permitida sin dar una
+      justificación clara del por qué y el para qué se va a descargar. Recuerda que la información contenida en el
+      presente documento goza de Reserva Legal, razón por la cual todo servidor público que tenga acceso a su contenido,
+      quedara por el mismo hecho cobijado de las obligaciones impuestas en la Ley Estatutaria 1621 de 2013 Capítulo VI,
+      su divulgación o usos no autorizados conllevara las sanciones de tipo penal disciplinarias y/o fiscal
+      preestablecidas en los Códigos vigentes para la revelación ilícita de confidencial. </p>
+
+      <h2>De esta manera, se requiere llenar los siguientes datos:</h2>
+
+    <div [formGroup]="questionForm">
+      <label for="why"><strong>¿Por qué?</strong></label><br>
+      <textarea class="textarea-class" id="why" formControlName="why" rows="3" maxlength="2000" minlength="100"></textarea>
+      <div *ngIf="questionForm.get('why')?.invalid && questionForm.get('why')?.touched">
+        <small *ngIf="questionForm.get('why')?.errors?.['required']">Este campo es obligatorio.</small>
+        <small *ngIf="questionForm.get('why')?.errors?.['maxlength']">Máximo 2000 caracteres.</small>
+        <small *ngIf="questionForm.get('why')?.errors?.['minlength']">Mínimo 100 caracteres.</small>
+      </div><br>
+
+      <label for="forWhom"><strong>¿Para quién?</strong></label><br>
+      <textarea class="textarea-class" id="forWhom" formControlName="forWhom" rows="3" maxlength="2000" minlength="100"></textarea>
+      <div *ngIf="questionForm.get('forWhom')?.invalid && questionForm.get('forWhom')?.touched">
+        <small *ngIf="questionForm.get('forWhom')?.errors?.['required']">Este campo es obligatorio.</small>
+        <small *ngIf="questionForm.get('forWhom')?.errors?.['maxlength']">Máximo 2000 caracteres.</small>
+        <small *ngIf="questionForm.get('forWhom')?.errors?.['minlength']">Mínimo 100 caracteres.</small>
+      </div><br>
+
+      <label for="forWhat"><strong>¿Para qué?</strong></label><br>
+      <textarea class="textarea-class" id="forWhat" formControlName="forWhat" rows="3" maxlength="2000" minlength="100"></textarea>
+      <div *ngIf="questionForm.get('forWhat')?.invalid && questionForm.get('forWhat')?.touched">
+        <small *ngIf="questionForm.get('forWhat')?.errors?.['required']">Este campo es obligatorio.</small>
+        <small *ngIf="questionForm.get('forWhat')?.errors?.['maxlength']">Máximo 2000 caracteres.</small>
+        <small *ngIf="questionForm.get('forWhat')?.errors?.['minlength']">Mínimo 100 caracteres.</small>
+      </div><br>
+
+      <button class="button-download" [disabled]="!questionForm.valid" (click)="submitForm()" type="button">Enviar y descargar</button>
+    </div>
+  </div>
+</div>

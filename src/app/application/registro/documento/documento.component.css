@@ -1,0 +1,152 @@
+.container-body {
+  background-image: url("../../../../assets/img/background-sigde/background-white.jpeg");
+  background-repeat: no-repeat; /* Evita que el fondo se repita */
+  background-size: cover; /* Hace que el fondo cubra toda la página */
+  background-attachment: fixed; /* Mantiene el fondo fijo mientras se hace scroll */
+  padding-left: 1%;
+  width: 99.6%;
+  height: 100%; /* Asegura que el fondo abarque el 100% de la pantalla */
+}
+
+.header {
+  text-align: center;
+}
+
+.dependence-container {
+  border: 1px solid;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+  height: 25px;
+  padding: 0px 40px 0px 40px;
+}
+
+.button-dependence {
+  width: max-content;
+  height: 25px;
+  padding: 0px 40px 0px 40px;
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+  border: 1px solid black;
+}
+
+.trd-container {
+  border: 1px solid;
+  border-top-left-radius: 10px;
+  border-bottom-left-radius: 10px;
+  height: 25px;
+  padding: 0px 40px 0px 40px;
+}
+
+.button-trd {
+  width: max-content;
+  height: 25px;
+  padding: 0px 40px 0px 40px;
+  border-top-right-radius: 10px;
+  border-bottom-right-radius: 10px;
+  border: 1px solid black;
+}
+
+
+input {
+  margin-top: 1rem;
+}
+
+input::file-selector-button {
+  font-weight: bold;
+  background-color: #3B82F6;
+  padding: 0.3em;
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 5px;
+}
+
+.container-form {
+  padding: 20px 20px 20px 20px;
+}
+
+.full-width-input {
+  width: 80%;
+}
+
+.help-text {
+  color: red;
+  font-weight: bold;
+  font-style: italic;
+  font-size: small;
+}
+
+.help-text-optional {
+  color: black;
+  font-weight: bold;
+  font-style: italic;
+  font-size: small;
+}
+
+.dependencias-lista {
+  max-height: 50vh;
+  /* Altura máxima en relación al 50% de la ventana */
+  overflow-y: auto;
+  /* Habilita el scroll vertical si se desborda */
+  padding-right: 10px;
+  /* Espacio para la barra de desplazamiento */
+  list-style-type: none;
+  /* Eliminar los puntos de la lista */
+  margin: 0;
+  /* Eliminar márgenes predeterminados */
+  width: 100%;
+  /* Asegura que ocupe el 100% del ancho disponible */
+  box-sizing: border-box;
+  /* Incluir el padding dentro del tamaño total */
+}
+
+.dependencias-lista {
+  max-height: 50vh; /* Altura máxima en relación al 50% de la ventana */
+  overflow-y: auto; /* Habilita el scroll vertical si se desborda */
+  padding-right: 10px; /* Espacio para la barra de desplazamiento */
+  list-style-type: none; /* Eliminar los puntos de la lista */
+  margin: 0; /* Eliminar márgenes predeterminados */
+  width: 100%; /* Asegura que ocupe el 100% del ancho disponible */
+  box-sizing: border-box; /* Incluir el padding dentro del tamaño total */
+}
+
+@media (min-width: 768px) {
+  .container-min {
+    display: none;
+  }
+}
+
+/* Media Queries para hacerlo más responsivo */
+@media (max-width: 768px) {
+  .dependencias-lista {
+    max-height: 40vh;
+    /* Para pantallas más pequeñas, ajustamos la altura */
+  }
+
+  .container-max{
+    display: none;
+  }
+
+  .container-min {
+    margin: 15px;
+    padding: 8px;
+    background-color: #f0f8ff;
+  }
+}
+
+@media (max-width: 480px) {
+  .dependencias-lista {
+    max-height: 30vh;
+    /* Para pantallas muy pequeñas, ajustamos aún más la altura */
+  }
+
+  .container-max{
+    display: none;
+  }
+
+  .container-min {
+    border: 2px dotted green;
+    margin: 10px;
+    padding: 5px;
+  }
+
+}

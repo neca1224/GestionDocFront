@@ -1,0 +1,61 @@
+<div class="container-body">
+
+  <div class="pdf-container" *ngIf="esPdf && pdfSrc">
+
+    <pdf-viewer 
+      [src]="pdfSrc"
+      [render-text]="false"
+      [original-size]="false"
+      [autoresize]="true"
+      [show-all]="true"
+      [zoom]="1.0"
+      style="display: block; width: 100%; height: 100%;">
+    </pdf-viewer>
+
+    <div class="watermark-layer">
+      <div *ngFor="let item of watermarkRepeats" class="watermark-item">
+        {{ watermarkText }}
+      </div>
+
+      <div class="watermark-orfeo" style="top: 10%; left: 50%;">Orfeo</div>
+      <div class="watermark-orfeo" style="top: 60%; left: 10%;">Orfeo</div>
+      <div class="watermark-orfeo" style="top: 20%; left: 80%;">Orfeo</div>
+      <div class="watermark-orfeo" style="top: 80%; left: 40%;">Orfeo</div>
+    </div>
+  </div>
+
+  <div class="pdf-container image-viewer" *ngIf="esImagen && imageSrc">
+    <img [src]="imageSrc" alt="Documento Orfeo">
+
+    <div class="watermark-layer">
+      <div *ngFor="let item of watermarkRepeats" class="watermark-item">
+        {{ watermarkText }}
+      </div>
+      <div class="watermark-orfeo" style="top: 10%; left: 50%;">Orfeo</div>
+      <div class="watermark-orfeo" style="top: 60%; left: 10%;">Orfeo</div>
+      <div class="watermark-orfeo" style="top: 20%; left: 80%;">Orfeo</div>
+      <div class="watermark-orfeo" style="top: 80%; left: 40%;">Orfeo</div>
+    </div>
+  </div>
+
+  <div class="pdf-container" *ngIf="!pdfSrc && !imageSrc">
+    <p-skeleton width="100%" height="80vh"></p-skeleton>
+  </div>
+
+  <p-divider layout="horizontal"></p-divider>
+
+  <div *ngIf="path" class="download-section">
+    <p-button label="Descargar" styleClass="p-button-raised p-button-info" icon="pi pi-download"
+      (onClick)="openModal()"></p-button>
+
+    <app-question-form *ngIf="isModalOpen" (formValid)="handleFormValid($event)" (formValues)="handleFormValues($event)"
+      (closeModal)="closeModal()">
+    </app-question-form>
+  </div>
+
+</div>
+
+<p-confirmDialog [style]="{width: '30vw'}" [baseZIndex]="10000" rejectButtonStyleClass="p-button-raised p-button-danger"
+  acceptButtonStyleClass="p-button-raised p-button-info" [closeOnEscape]="false" [closable]="false"
+  acceptLabel="Si"></p-confirmDialog>
+<p-toast></p-toast>
